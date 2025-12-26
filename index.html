@@ -1,16 +1,18 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Proforma Invoice Generator</title>
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome -->
+    <title>Proforma Invoice Generator (Fixed)</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <style>
         /* ====== CSS VARIABLES & RESET ====== */
         :root {
@@ -29,7 +31,8 @@
             --border-radius: 8px;
             --transition: all 0.2s ease;
             --paper-width: 210mm;
-            --paper-height: 297mm; /* Exactly A4 height */
+            --paper-height: 297mm;
+            /* Exactly A4 height */
         }
 
         * {
@@ -40,16 +43,21 @@
 
         body {
             font-family: 'Inter', 'Roboto', sans-serif;
-            font-size: 12px; /* Reduced for single page */
+            font-size: 12px;
             line-height: 1.5;
             color: #334155;
             background-color: #f1f5f9;
             padding: 20px;
-            padding-bottom: 40px;
+
             -webkit-print-color-adjust: exact;
         }
 
-        h1, h2, h3, h4, h5, h6 {
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
             font-weight: 600;
             color: #1e293b;
             line-height: 1.2;
@@ -61,19 +69,14 @@
             margin: 0 auto 15px auto;
             background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
             color: white;
-            padding: 1rem 1.5rem;
+            padding: 1rem 1rem;
             border-radius: var(--border-radius);
             box-shadow: var(--shadow-md);
-        }
-
-        .controls-header {
-            margin-bottom: 0.8rem;
         }
 
         .controls-header h1 {
             color: white;
             font-size: 1.5rem;
-            margin-bottom: 0.3rem;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -96,7 +99,8 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
-        .toolbar-left, .toolbar-right {
+        .toolbar-left,
+        .toolbar-right {
             display: flex;
             align-items: center;
             gap: 10px;
@@ -125,7 +129,6 @@
         .btn-primary:hover {
             background-color: var(--primary-dark);
             transform: translateY(-1px);
-            box-shadow: var(--shadow-md);
         }
 
         .btn-secondary {
@@ -146,7 +149,6 @@
         .btn-success:hover {
             background-color: #0da271;
             transform: translateY(-1px);
-            box-shadow: var(--shadow-md);
         }
 
         .btn-small {
@@ -156,7 +158,6 @@
             border: 1px solid var(--border-color);
             border-radius: 4px;
             cursor: pointer;
-            transition: var(--transition);
         }
 
         .btn-small:hover {
@@ -183,16 +184,11 @@
             color: #cbd5e1;
         }
 
-        .quick-info p {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
         /* ====== INVOICE CONTAINER ====== */
         .invoice-container {
             width: var(--paper-width);
-            height: var(--paper-height);
+            min-height: var(--paper-height);
+            /* Changed to min-height */
             background: white;
             margin: 0 auto;
             padding: 25px;
@@ -200,15 +196,12 @@
             box-shadow: var(--shadow-lg);
             position: relative;
             overflow: hidden;
-            page-break-inside: avoid;
-            page-break-after: avoid;
-            page-break-before: avoid;
         }
 
         /* Header */
         .header {
             text-align: center;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1rem;
             padding-bottom: 1rem;
             border-bottom: 2px solid var(--primary-color);
         }
@@ -227,12 +220,12 @@
             font-style: italic;
         }
 
-        /* Parties Section */
+        /* Parties */
         .parties-container {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-            margin-bottom: 1.5rem;
+            gap: 1rem;
+            margin-bottom: 1rem;
         }
 
         .party-box {
@@ -240,7 +233,6 @@
             border-radius: var(--border-radius);
             padding: 1rem;
             background-color: #f8fafc;
-            position: relative;
         }
 
         .party-header {
@@ -255,7 +247,6 @@
             color: var(--primary-color);
             font-size: 0.9rem;
             text-transform: uppercase;
-            letter-spacing: 0.3px;
         }
 
         .party-edit-btn {
@@ -264,14 +255,6 @@
             color: var(--secondary-color);
             cursor: pointer;
             font-size: 12px;
-            padding: 3px;
-            border-radius: 3px;
-            transition: var(--transition);
-        }
-
-        .party-edit-btn:hover {
-            color: var(--primary-color);
-            background-color: rgba(37, 99, 235, 0.1);
         }
 
         .company-name {
@@ -299,13 +282,13 @@
             font-size: 11px;
         }
 
-        /* Meta Data Grid */
+        /* Meta Grid */
         .meta-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 0.8rem;
-            margin-bottom: 1.5rem;
-            padding: 1rem;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem;
             background-color: #f8fafc;
             border-radius: var(--border-radius);
             border: 1px solid var(--border-color);
@@ -317,46 +300,32 @@
         }
 
         .meta-item label {
-            font-size: 0.7rem;
+            font-size: 0.5rem;
             color: #64748b;
-            margin-bottom: 0.2rem;
-            display: flex;
-            align-items: center;
-            gap: 4px;
+            margin-bottom: 0.1rem;
         }
 
-        .meta-item span, .meta-item input, .meta-item select {
+        .meta-item input,
+        .meta-item select {
+            border: none;
+            background: transparent;
             font-weight: 500;
             color: var(--dark-color);
             font-size: 0.9rem;
-            min-height: 20px;
-        }
-
-        .meta-item input, .meta-item select {
-            border: none;
-            background: transparent;
-            font-family: inherit;
             width: 100%;
-            padding: 1px 3px;
-            border-radius: 3px;
             border-bottom: 1px dashed transparent;
-            transition: var(--transition);
         }
 
-        .meta-item input:hover, .meta-item select:hover {
-            background-color: rgba(37, 99, 235, 0.05);
-            border-bottom: 1px dashed var(--primary-color);
-        }
-
-        .meta-item input:focus, .meta-item select:focus {
+        .meta-item input:focus,
+        .meta-item select:focus {
             outline: none;
-            background-color: rgba(37, 99, 235, 0.1);
             border-bottom: 1px solid var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
         }
 
         /* Table */
         .table-container {
-            margin-bottom: 1.2rem;
+            margin-bottom: 0.5rem;
             border: 1px solid var(--border-color);
             border-radius: var(--border-radius);
             overflow: hidden;
@@ -365,7 +334,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 11px;
+            font-size: 10px;
             table-layout: fixed;
         }
 
@@ -375,12 +344,9 @@
         }
 
         thead th {
-            padding: 0.6rem;
+            padding: 0.5rem;
             font-weight: 500;
             text-align: left;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
         }
 
         tbody tr {
@@ -392,9 +358,8 @@
         }
 
         tbody td {
-            padding: 0.6rem;
+            padding: 0.5rem;
             vertical-align: top;
-            overflow: hidden;
         }
 
         .text-center {
@@ -408,17 +373,23 @@
         .item-input {
             width: 100%;
             padding: 4px 6px;
-            border: 1px solid var(--border-color);
+            border: 1px solid transparent;
             border-radius: 3px;
             font-family: inherit;
-            font-size: 11px;
-            background: white;
+            font-size: 10px;
+            background: transparent;
             resize: none;
+        }
+
+        .item-input:hover {
+            border-color: var(--border-color);
+            background: white;
         }
 
         .item-input:focus {
             outline: none;
             border-color: var(--primary-color);
+            background: white;
             box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.1);
         }
 
@@ -427,28 +398,14 @@
             background: none;
             border: none;
             cursor: pointer;
-            font-size: 12px;
-            padding: 2px;
-            border-radius: 3px;
-            transition: var(--transition);
-        }
-
-        .delete-item:hover {
-            background-color: rgba(239, 68, 68, 0.1);
         }
 
         .table-actions {
             display: flex;
             justify-content: space-between;
-            align-items: center;
             padding: 0.8rem;
             background-color: #f8fafc;
             border-top: 1px solid var(--border-color);
-        }
-
-        .item-count {
-            font-size: 11px;
-            color: var(--secondary-color);
         }
 
         /* Calculations */
@@ -462,24 +419,21 @@
 
         .calculation-table {
             width: 100%;
-            max-width: 300px;
+            max-width: 280px;
             margin-left: auto;
-            border-collapse: collapse;
-        }
-
-        .calculation-table tr:not(.total-row) {
-            border-bottom: 1px dashed var(--border-color);
         }
 
         .calculation-table td {
             padding: 0.4rem 0;
-            border: none;
             font-size: 11px;
         }
 
         .calculation-table .total-row td {
             padding-top: 0.6rem;
             font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            border-top: 1px solid var(--border-color);
         }
 
         .calculation-input {
@@ -487,70 +441,40 @@
             padding: 2px 4px;
             border: 1px solid var(--border-color);
             border-radius: 3px;
-            font-size: 11px;
             text-align: center;
-            background: white;
         }
 
-        .calculation-input:focus {
-            outline: none;
-            border-color: var(--primary-color);
-        }
-
-        .grand-total {
-            font-size: 1.1rem;
-            color: var(--primary-color);
-            font-weight: 700;
-        }
-
-        /* Amount in Words */
         .amount-words {
-            margin-bottom: 1.2rem;
-            padding: 1rem;
+            margin-bottom: 0.8rem;
+            padding: 0.8rem;
             background-color: #fef3c7;
             border-radius: var(--border-radius);
             border-left: 3px solid var(--warning-color);
-            font-size: 11px;
-        }
-
-        .amount-words strong {
-            color: var(--dark-color);
-            margin-right: 5px;
-        }
-
-        .amount-words span {
-            color: #92400e;
+            font-size: 10px;
         }
 
         /* Info Grid */
         .info-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-            margin-bottom: 1.5rem;
-            font-size: 11px;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+            font-size: 10px;
         }
 
         .info-box {
             border: 1px solid var(--border-color);
             border-radius: var(--border-radius);
-            padding: 1rem;
+            padding: 0.8rem;
             background-color: #f8fafc;
         }
 
         .info-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
             margin-bottom: 0.8rem;
-        }
-
-        .info-header h4 {
             color: var(--primary-color);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.9rem;
+            font-weight: 600;
         }
 
         .edit-info-btn {
@@ -558,39 +482,17 @@
             border: none;
             color: var(--secondary-color);
             cursor: pointer;
-            font-size: 12px;
-            padding: 3px;
-            border-radius: 3px;
-            transition: var(--transition);
-        }
-
-        .edit-info-btn:hover {
-            color: var(--primary-color);
-            background-color: rgba(37, 99, 235, 0.1);
-        }
-
-        .info-list {
-            list-style-type: none;
-        }
-
-        .info-list li {
-            margin-bottom: 0.4rem;
-            padding-left: 0;
-            line-height: 1.4;
-        }
-
-        .info-list li:last-child {
-            margin-bottom: 0;
         }
 
         /* Footer */
         .footer {
             display: grid;
             grid-template-columns: 2fr 1fr;
-            gap: 1.5rem;
-            margin-top: 1.5rem;
-            padding-top: 1.5rem;
+            gap: 1rem;
+            margin-top: 0.8rem;
+            padding-top: 1rem;
             border-top: 2px solid var(--border-color);
+            page-break-inside: avoid;
         }
 
         .declaration {
@@ -599,7 +501,6 @@
             border-radius: var(--border-radius);
             border-left: 3px solid var(--danger-color);
             font-size: 10px;
-            line-height: 1.4;
         }
 
         .signature-box {
@@ -612,45 +513,24 @@
         .company-seal {
             font-weight: 600;
             color: var(--primary-color);
-            margin-bottom: 1.5rem;
+            margin-bottom: 1rem;
             min-height: 20px;
-            font-size: 0.9rem;
         }
 
         .signature-line {
             width: 80%;
             height: 1px;
             background-color: var(--border-color);
-            margin: 1.5rem auto;
+            margin: 1rem auto;
         }
 
-        .signature-date {
-            margin-top: 1rem;
-            padding-top: 0.8rem;
-            border-top: 1px dashed var(--border-color);
-            color: var(--secondary-color);
-            font-size: 10px;
-        }
-
-        /* Storage Info */
-        .storage-info {
-            margin-top: 1rem;
-            padding-top: 0.8rem;
-            border-top: 1px dashed var(--border-color);
-            text-align: center;
-            color: var(--secondary-color);
-            font-size: 10px;
-        }
-
-        /* ====== CONTENTEDITABLE STYLES ====== */
+        /* Contenteditable */
         [contenteditable="true"] {
             outline: none;
             border-bottom: 1px dashed transparent;
             transition: var(--transition);
-            min-height: 18px;
             padding: 1px 3px;
             border-radius: 2px;
-            font-size: inherit;
         }
 
         [contenteditable="true"]:hover {
@@ -663,217 +543,7 @@
             border-bottom: 1px solid var(--primary-color);
         }
 
-        /* ====== SINGLE PAGE PRINT OPTIMIZATION ====== */
-        @media print {
-            body {
-                background-color: white;
-                padding: 0;
-                margin: 0;
-                font-size: 10px;
-                width: 210mm;
-                height: 297mm;
-            }
-            
-            .controls,
-            .party-edit-btn,
-            .edit-info-btn,
-            .btn-small,
-            .table-actions,
-            .storage-info,
-            .quick-info,
-            .status-indicator,
-            .toolbar-left,
-            #addItemBtn,
-            .draft-selector,
-            #saveDraftBtn,
-            #newPIBtn,
-            #addRowBtn,
-            #exportJsonBtn {
-                display: none !important;
-            }
-            
-            .invoice-container {
-                box-shadow: none;
-                padding: 15mm;
-                width: 210mm;
-                height: 297mm;
-                margin: 0;
-                border: none;
-                border-radius: 0;
-                page-break-inside: avoid;
-                page-break-after: avoid;
-                page-break-before: avoid;
-                overflow: visible;
-            }
-            
-            /* Force single page */
-            .invoice-container * {
-                page-break-inside: avoid !important;
-                page-break-after: avoid !important;
-                page-break-before: avoid !important;
-            }
-            
-            /* Compact spacing for print */
-            .header {
-                margin-bottom: 10px;
-                padding-bottom: 8px;
-            }
-            
-            .header h1 {
-                font-size: 20pt;
-            }
-            
-            .parties-container {
-                margin-bottom: 12px;
-                gap: 12px;
-            }
-            
-            .meta-grid {
-                margin-bottom: 12px;
-                padding: 8px;
-            }
-            
-            .table-container {
-                margin-bottom: 10px;
-            }
-            
-            .calculation-container {
-                margin-bottom: 8px;
-                padding: 8px;
-            }
-            
-            .amount-words {
-                margin-bottom: 10px;
-                padding: 8px;
-            }
-            
-            .info-grid {
-                margin-bottom: 12px;
-                gap: 12px;
-            }
-            
-            .footer {
-                margin-top: 12px;
-                padding-top: 12px;
-                gap: 12px;
-            }
-            
-            /* Remove hover effects for print */
-            [contenteditable="true"]:hover,
-            .meta-item input:hover,
-            .item-input:hover,
-            .calculation-input:hover {
-                background: none;
-                outline: none;
-                border-bottom: none;
-            }
-            
-            .calculation-input,
-            .item-input {
-                border: none;
-                background: transparent;
-                box-shadow: none;
-                padding: 0;
-            }
-            
-            /* Hide delete buttons in print */
-            .delete-item {
-                display: none !important;
-            }
-            
-            /* Ensure text fits in cells */
-            table {
-                font-size: 9pt;
-            }
-            
-            thead th, tbody td {
-                padding: 4px 6px;
-            }
-            
-            /* Remove any potential overflow */
-            .invoice-container {
-                max-height: 297mm !important;
-                height: 297mm !important;
-            }
-        }
-
-        /* ====== RESPONSIVE DESIGN ====== */
-        @media (max-width: 992px) {
-            .invoice-container {
-                padding: 20px;
-                width: 100%;
-                max-width: 100%;
-            }
-            
-            .controls {
-                width: 100%;
-                max-width: 100%;
-            }
-            
-            .parties-container,
-            .info-grid,
-            .footer {
-                grid-template-columns: 1fr;
-                gap: 1rem;
-            }
-            
-            .meta-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 768px) {
-            body {
-                padding: 10px;
-            }
-            
-            .controls {
-                padding: 0.8rem;
-            }
-            
-            .controls-toolbar {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-            
-            .toolbar-left, .toolbar-right {
-                width: 100%;
-                justify-content: space-between;
-            }
-            
-            .meta-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            table {
-                font-size: 10px;
-            }
-            
-            thead th, tbody td {
-                padding: 0.4rem;
-            }
-            
-            .calculation-table {
-                max-width: 100%;
-            }
-        }
-
-        /* ====== LOADING ANIMATION ====== */
-        .loading {
-            display: inline-block;
-            width: 16px;
-            height: 16px;
-            border: 2px solid rgba(37, 99, 235, 0.3);
-            border-radius: 50%;
-            border-top-color: var(--primary-color);
-            animation: spin 1s ease-in-out infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* ====== MODAL STYLES ====== */
+        /* Modal */
         .modal {
             display: none;
             position: fixed;
@@ -888,48 +558,31 @@
         }
 
         .modal-content {
-            background-color: white;
-            padding: 1.5rem;
+            background: white;
+            padding: 1rem;
             border-radius: var(--border-radius);
-            max-width: 500px;
             width: 90%;
-            max-height: 80vh;
-            overflow-y: auto;
-            box-shadow: var(--shadow-lg);
+            max-width: 500px;
         }
 
         .modal-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
             margin-bottom: 1rem;
-            padding-bottom: 0.8rem;
             border-bottom: 1px solid var(--border-color);
-        }
-
-        .modal-header h3 {
-            margin: 0;
-            font-size: 1.1rem;
-        }
-
-        .close-modal {
-            background: none;
-            border: none;
-            font-size: 1.3rem;
-            cursor: pointer;
-            color: var(--secondary-color);
+            padding-bottom: 0.5rem;
         }
 
         .modal-footer {
-            margin-top: 1.5rem;
-            padding-top: 1rem;
-            border-top: 1px solid var(--border-color);
             display: flex;
             justify-content: flex-end;
             gap: 8px;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
         }
 
-        /* ====== DRAFT SELECTOR ====== */
+        /* Draft Selector */
         .draft-selector {
             display: flex;
             align-items: center;
@@ -945,147 +598,146 @@
             color: white;
             padding: 4px 8px;
             border-radius: 4px;
-            font-family: inherit;
-            font-size: 12px;
-            max-width: 150px;
         }
 
         .draft-selector select option {
             background: #1e293b;
             color: white;
         }
+
+        /* PRINT STYLES */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+                width: 210mm;
+                height: 297mm;
+            }
+
+            .controls,
+            .btn,
+            .party-edit-btn,
+            .edit-info-btn,
+            .table-actions,
+            .delete-item,
+            .storage-info {
+                display: none !important;
+            }
+
+            .invoice-container {
+                box-shadow: none;
+                padding: 15mm;
+                margin: 0;
+                border: none;
+                width: 100%;
+                height: auto;
+            }
+
+            .header h1 {
+                font-size: 20pt;
+            }
+
+            [contenteditable="true"],
+            input,
+            select,
+            textarea {
+                border: none !important;
+                background: transparent !important;
+                resize: none;
+                appearance: none;
+                -webkit-appearance: none;
+            }
+
+            .item-input {
+                padding: 0;
+            }
+
+            /* Ensure single page fit */
+            .invoice-container {
+                page-break-after: avoid;
+            }
+        }
     </style>
 </head>
+
 <body>
 
-    <!-- CONTROL PANEL -->
     <div class="controls">
         <div class="controls-header">
             <h1><i class="fas fa-file-invoice"></i> Proforma Invoice Generator</h1>
-            <p class="subtitle">Single Page Format • Auto-Save • Print Optimized</p>
+            <p class="subtitle">Single Page • Auto-Save • Fixed Logic</p>
         </div>
-        
+
         <div class="controls-toolbar">
             <div class="toolbar-left">
-                <button id="saveDraftBtn" class="btn btn-primary">
-                    <i class="fas fa-save"></i> Save
-                </button>
-                <button id="newPIBtn" class="btn btn-secondary">
-                    <i class="fas fa-file-circle-plus"></i> New
-                </button>
-                <button id="addRowBtn" class="btn btn-secondary">
-                    <i class="fas fa-plus-circle"></i> Add Item
-                </button>
-                
+                <button id="saveDraftBtn" class="btn btn-primary"><i class="fas fa-save"></i> Save</button>
+                <button id="newPIBtn" class="btn btn-secondary"><i class="fas fa-file-circle-plus"></i> New</button>
                 <div class="draft-selector">
                     <select id="draftSelect">
-                        <option value="">Loading drafts...</option>
+                        <option value="">Loading...</option>
                     </select>
                     <span id="draftCount">(0)</span>
                 </div>
-                
-                <div class="status-indicator" id="saveStatus">
-                    <i class="fas fa-check-circle"></i> <span>All changes saved</span>
+                <div class="status-indicator" id="saveStatus"><i class="fas fa-check-circle"></i> <span>Ready</span>
                 </div>
             </div>
-            
+
             <div class="toolbar-right">
-                <button id="exportJsonBtn" class="btn btn-secondary">
-                    <i class="fas fa-download"></i> Export
-                </button>
-                <button id="printBtn" class="btn btn-success">
-                    <i class="fas fa-print"></i> Print Single Page
-                </button>
+                <button id="exportJsonBtn" class="btn btn-secondary"><i class="fas fa-download"></i> Export</button>
+                <button id="printBtn" class="btn btn-success"><i class="fas fa-print"></i> Print</button>
             </div>
-        </div>
-        
-        <div class="quick-info">
-            <p><i class="fas fa-lightbulb"></i> <strong>Tip:</strong> Click on any text to edit. Print will fit exactly on one page.</p>
-            <p><i class="fas fa-print"></i> <strong>Print:</strong> Optimized for single A4 page</p>
         </div>
     </div>
 
-    <!-- SINGLE PAGE INVOICE DOCUMENT -->
     <div class="invoice-container" id="invoiceContainer">
-        
-        <!-- Header -->
+
         <header class="header">
             <h1>PROFORMA INVOICE</h1>
-            <p class="invoice-type" contenteditable="true" data-bind="meta.invoiceType" oninput="App.debounceSave()">Original for Recipient</p>
+
         </header>
 
-        <!-- Seller & Buyer Section -->
         <section class="parties-container">
-            <!-- Seller -->
             <div class="party-box">
                 <div class="party-header">
                     <span class="party-title">Exporter / Seller</span>
-                    <button class="party-edit-btn" onclick="App.editParty('seller')">
-                        <i class="fas fa-edit"></i>
-                    </button>
+                    <button class="party-edit-btn" onclick="App.editParty('seller')"><i
+                            class="fas fa-edit"></i></button>
                 </div>
-                
-                <div class="company-name" contenteditable="true" data-bind="seller.name" oninput="App.debounceSave()">
-                    Akriti Apparels Pvt Ltd
-                </div>
-                
-                <div class="address-text" contenteditable="true" data-bind="seller.address" oninput="App.debounceSave()">
-                    Plot no. 9, Sector 27A, Main Mathura Road
-                    Faridabad, 121003, Haryana
-                    Phone: 98141
-                    Email: avh@akriti.biz
-                </div>
-                
-                <div class="tax-id">
-                    <strong>GST/Tax ID:</strong> 
-                    <span contenteditable="true" data-bind="seller.gst" oninput="App.debounceSave()">06AA1ZB</span>
-                </div>
+                <div class="company-name" contenteditable="true" data-bind="seller.name"></div>
+                <div class="address-text" contenteditable="true" data-bind="seller.address"></div>
+                <div class="tax-id"><strong>GST/Tax ID:</strong> <span contenteditable="true"
+                        data-bind="seller.gst"></span></div>
             </div>
 
-            <!-- Buyer -->
             <div class="party-box">
                 <div class="party-header">
                     <span class="party-title">Buyer / Billed To</span>
-                    <button class="party-edit-btn" onclick="App.editParty('buyer')">
-                        <i class="fas fa-edit"></i>
-                    </button>
+                    <button class="party-edit-btn" onclick="App.editParty('buyer')"><i class="fas fa-edit"></i></button>
                 </div>
-                
-                <div class="company-name" contenteditable="true" data-bind="buyer.name" oninput="App.debounceSave()">
-                    Hamraz International
-                </div>
-                
-                <div class="address-text" contenteditable="true" data-bind="buyer.address" oninput="App.debounceSave()">
-                    C-58, Hosiery Complex Noida, Phase-2
-                    Gautam Budh Nagar, 201305, U.P
-                    Phone: 979427
-                    Email: mernt5@houp.com
-                </div>
-                
-                <div class="tax-id">
-                    <strong>GST/Tax ID:</strong> 
-                    <span contenteditable="true" data-bind="buyer.gst" oninput="App.debounceSave()">027N1ZV</span>
-                </div>
+                <div class="company-name" contenteditable="true" data-bind="buyer.name"></div>
+                <div class="address-text" contenteditable="true" data-bind="buyer.address"></div>
+                <div class="tax-id"><strong>GST/Tax ID:</strong> <span contenteditable="true"
+                        data-bind="buyer.gst"></span></div>
             </div>
         </section>
 
-        <!-- Meta Data -->
         <section class="meta-grid">
             <div class="meta-item">
-                <label><i class="fas fa-hashtag"></i> PI Number:</label>
-                <input type="text" class="meta-input" data-bind="meta.piNumber" oninput="App.debounceSave()" value="LS/25-26/70">
+                <label>PI Number:</label>
+                <input type="text" data-bind="meta.piNumber">
             </div>
             <div class="meta-item">
-                <label><i class="fas fa-calendar"></i> Date:</label>
-                <input type="date" class="meta-input" data-bind="meta.date" onchange="App.debounceSave()">
+                <label>Date:</label>
+                <input type="date" data-bind="meta.date">
             </div>
             <div class="meta-item">
-                <label><i class="fas fa-clock"></i> Valid Until:</label>
-                <input type="date" class="meta-input" data-bind="meta.validUntil" onchange="App.debounceSave()">
+                <label>Valid Until:</label>
+                <input type="date" data-bind="meta.validUntil">
             </div>
             <div class="meta-item">
-                <label><i class="fas fa-money-bill-wave"></i> Currency:</label>
-                <select class="meta-input" data-bind="meta.currency" onchange="App.updateCurrency(this.value); App.debounceSave()">
+                <label>Currency:</label>
+                <select data-bind="meta.currency" onchange="App.updateCurrency(this.value)">
                     <option value="INR">INR (₹)</option>
                     <option value="USD">USD ($)</option>
                     <option value="EUR">EUR (€)</option>
@@ -1094,9 +746,8 @@
             </div>
         </section>
 
-        <!-- Goods Table - Compact for Single Page -->
         <div class="table-container">
-            <table id="itemsTable">
+            <table>
                 <thead>
                     <tr>
                         <th width="5%" class="text-center">#</th>
@@ -1109,897 +760,437 @@
                     </tr>
                 </thead>
                 <tbody id="itemsTableBody">
-                    <!-- Items will be dynamically added here -->
                 </tbody>
             </table>
-            
+
             <div class="table-actions">
-                <button id="addItemBtn" class="btn-small" onclick="App.addItem()">
-                    <i class="fas fa-plus"></i> Add Item
-                </button>
-                <span class="item-count">Items: <span id="itemCount">1</span></span>
+                <button class="btn-small" onclick="App.addItem()"><i class="fas fa-plus"></i> Add Item</button>
+                <span class="item-count">Items: <span id="itemCount">0</span></span>
             </div>
         </div>
 
-        <!-- Calculations - Compact -->
         <div class="calculation-container">
             <table class="calculation-table">
                 <tr>
                     <td>Subtotal</td>
-                    <td class="text-right" id="displaySubtotal">₹ 0.00</td>
+                    <td class="text-right" id="displaySubtotal">0.00</td>
                 </tr>
                 <tr>
                     <td>
                         <div style="display: flex; align-items: center; gap: 5px;">
                             <span>Tax %</span>
-                            <input type="number" class="calculation-input" id="taxPercent" 
-                                   value="5" min="0" max="100" step="0.1" 
-                                   onchange="App.updateTax(); App.debounceSave()">
+                            <input type="number" class="calculation-input" id="taxPercent" value="0" min="0" step="0.1"
+                                oninput="App.updateTax()">
                         </div>
                     </td>
-                    <td class="text-right" id="displayTax">₹ 0.00</td>
+                    <td class="text-right" id="displayTax">0.00</td>
                 </tr>
                 <tr class="total-row">
-                    <td><strong>Grand Total</strong></td>
-                    <td class="text-right grand-total" id="displayGrandTotal">₹ 0.00</td>
+                    <td>Grand Total</td>
+                    <td class="text-right" id="displayGrandTotal">0.00</td>
                 </tr>
             </table>
         </div>
 
         <div class="amount-words">
-            <strong>Amount in Words:</strong> 
-            <span contenteditable="true" data-bind="totals.amountWords" oninput="App.debounceSave()" id="amountWords">
-                Zero Rupees Only
-            </span>
-            <button class="btn-small" onclick="App.convertToWords()" style="margin-left: 8px;">
-                <i class="fas fa-sync-alt"></i> Auto
-            </button>
+            <strong>Amount in Words:</strong>
+            <span contenteditable="true" data-bind="totals.amountWords" id="amountWords"></span>
+            <button class="btn-small" onclick="App.convertToWords()" style="margin-left:8px; float:right;">Auto</button>
         </div>
 
-        <!-- Terms & Bank Details - Compact -->
         <section class="info-grid">
             <div class="info-box">
                 <div class="info-header">
-                    <h4><i class="fas fa-clipboard-list"></i> Payment Terms</h4>
-                    <button class="edit-info-btn" onclick="App.editSection('terms')">
-                        <i class="fas fa-edit"></i>
-                    </button>
+                    <span>Payment Terms</span>
+                    <button class="edit-info-btn" onclick="App.editSection('terms')"><i
+                            class="fas fa-edit"></i></button>
                 </div>
-                <div class="address-text" contenteditable="true" data-bind="terms.paymentTerms" oninput="App.debounceSave()" style="font-size: 10px;">
-                    25% Advance, Balance on Dispatch
-                    Bill to Bill Payment
-                    Delivery: 30 Days
-                    Transport charges extra
-                </div>
+                <div class="address-text" contenteditable="true" data-bind="terms.paymentTerms"></div>
             </div>
-            
             <div class="info-box">
                 <div class="info-header">
-                    <h4><i class="fas fa-university"></i> Bank Details</h4>
-                    <button class="edit-info-btn" onclick="App.editSection('bank')">
-                        <i class="fas fa-edit"></i>
-                    </button>
+                    <span>Bank Details</span>
+                    <button class="edit-info-btn" onclick="App.editSection('bank')"><i class="fas fa-edit"></i></button>
                 </div>
-                <div class="address-text" contenteditable="true" data-bind="bank.details" oninput="App.debounceSave()" style="font-size: 10px;">
-                    HDFC BANK
-                    A/C: 0093027
-                    IFSC: HD093
-                    Faridabad Branch
-                </div>
+                <div class="address-text" contenteditable="true" data-bind="bank.details"></div>
             </div>
         </section>
 
-        <!-- Footer / Signatures -->
         <footer class="footer">
             <div class="declaration">
-                <strong><i class="fas fa-exclamation-circle"></i> Declaration:</strong><br>
-                This is a Proforma Invoice for quotation purposes only. Goods dispatched after payment.
+                <strong>Declaration:</strong><br>
+                <div contenteditable="true" class="declaration-text" oninput="App.syncDecl(this)">
+                    We declare that this invoice shows the actual price of the goods described and that all particulars
+                    are true and correct.
+                </div>
             </div>
-            
+
             <div class="signature-box">
-                <div class="company-seal" contenteditable="true" data-bind="signature.company" oninput="App.debounceSave()">
-                    For Akriti Apparels
-                </div>
+                <div class="company-seal" contenteditable="true" data-bind="signature.company"></div>
                 <div class="signature-line"></div>
-                <div contenteditable="true" data-bind="signature.details" oninput="App.debounceSave()" style="font-size: 10px;">
-                    <strong>Authorized Signatory</strong>
-                    Director
-                </div>
-                <div class="signature-date">
-                    Date: <span contenteditable="true" data-bind="signature.date" oninput="App.debounceSave()">19/12/2025</span>
+                <div contenteditable="true" data-bind="signature.details"></div>
+                <div style="margin-top:10px; font-size:10px; color:#64748b;">
+                    Date: <span contenteditable="true" data-bind="signature.date"></span>
                 </div>
             </div>
         </footer>
-
-        <!-- Data Storage Info -->
-        <div class="storage-info">
-            <small><i class="fas fa-info-circle"></i> Single Page Format • Auto-Save Enabled</small>
-        </div>
     </div>
 
-    <!-- MODAL FOR EDITING -->
     <div id="editModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="modalTitle">Edit</h3>
-                <button class="close-modal" onclick="App.closeModal()">&times;</button>
+                <button class="btn" style="padding:0; background:none; color:#333;"
+                    onclick="App.closeModal()">&times;</button>
             </div>
-            <div id="modalBody">
-                <!-- Content will be loaded dynamically -->
-            </div>
+            <div id="modalBody"></div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" onclick="App.closeModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="App.saveModal()">Save Changes</button>
+                <button class="btn btn-primary" onclick="App.saveModal()">Save</button>
             </div>
         </div>
     </div>
 
-    <!-- JAVASCRIPT -->
     <script>
-        // ====== CONFIGURATION ======
         const CONFIG = {
-            STORAGE_KEY: "PI_DATA_V1_SINGLE_PAGE",
-            AUTO_SAVE_DELAY: 1000,
-            CURRENCY_SYMBOLS: {
-                INR: "₹",
-                USD: "$",
-                EUR: "€",
-                GBP: "£"
-            }
+            STORAGE_KEY: "PI_DATA_FIXED_V2",
+            CURRENCY_SYMBOLS: { INR: "₹", USD: "$", EUR: "€", GBP: "£" }
         };
 
-        // ====== DATA MODEL ======
         const DEFAULT_PI = {
-            id: Date.now().toString(),
-            name: "New Proforma Invoice",
-            meta: {
-                piNumber: "LS/25-26/" + Math.floor(Math.random() * 100),
-                date: new Date().toISOString().split('T')[0],
-                validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                currency: "INR",
-                invoiceType: "Original for Recipient"
-            },
-            seller: {
-                name: "Akriti Apparels Pvt Ltd",
-                address: "Plot no. 9, Sector 27A, Main Mathura Road\nFaridabad, 121003, Haryana\nPhone: 98141\nEmail: avh@akriti.biz",
-                gst: "06AA1ZB"
-            },
-            buyer: {
-                name: "Hamraz International",
-                address: "C-58, Hosiery Complex Noida, Phase-2\nGautam Budh Nagar, 201305, U.P\nPhone: 979427\nEmail: mernt5@houp.com",
-                gst: "027N1ZV"
-            },
-            items: [
-                {
-                    id: 1,
-                    description: "Brown/Offwhite Fabric\n40'sx2/30's Oxford Stripe",
-                    hsn: "520832",
-                    quantity: 6720,
-                    unitPrice: 130.00,
-                    total: 873600.00
-                }
-            ],
-            charges: {
-                taxPercent: 5,
-                freight: 0,
-                discountPercent: 0
-            },
-            totals: {
-                subTotal: 873600.00,
-                taxAmount: 43680.00,
-                freightAmount: 0,
-                discountAmount: 0,
-                grandTotal: 917280.00,
-                amountWords: "Nine Lakh Seventeen Thousand Two Hundred Eighty Rupees Only"
-            },
-            terms: {
-                paymentTerms: "25% Advance, Balance on Dispatch\nBill to Bill Payment\nDelivery: 30 Days\nTransport charges extra"
-            },
-            bank: {
-                details: "HDFC BANK\nA/C: 0093027\nIFSC: HD093\nFaridabad Branch"
-            },
-            signature: {
-                company: "For Akriti Apparels",
-                details: "Authorized Signatory\nDirector",
-                date: new Date().toLocaleDateString('en-GB')
-            },
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString()
+            id: "",
+            meta: { piNumber: "PI/001", date: "", validUntil: "", currency: "INR", invoiceType: "Original for Recipient" },
+            seller: { name: "Your Company Name", address: "123 Business Road\nCity, State, Zip", gst: "GST12345" },
+            buyer: { name: "Client Company", address: "456 Client Street\nCity, State, Zip", gst: "GST67890" },
+            items: [{ description: "Sample Item", hsn: "1234", quantity: 1, unitPrice: 100, total: 100 }],
+            charges: { taxPercent: 18 },
+            totals: { subTotal: 100, taxAmount: 18, grandTotal: 118, amountWords: "One Hundred Eighteen Rupees Only" },
+            terms: { paymentTerms: "50% Advance, Balance on Dispatch" },
+            bank: { details: "Bank Name\nA/C: 123456789\nIFSC: CODE123" },
+            signature: { company: "For Your Company", details: "Authorized Signatory", date: "" }
         };
 
-        // ====== MAIN APPLICATION ======
         const App = {
-            // State
             currentPI: null,
             drafts: [],
             saveTimeout: null,
             currentModal: null,
 
-            // Initialization
-            init: function() {
+            init: function () {
                 this.loadDrafts();
-                this.setupEventListeners();
-                this.renderCurrentPI();
-                this.showSavedStatus();
-                
-                console.log("🚀 Single Page Proforma Invoice Generator Initialized");
+                this.setupGlobalListeners();
+                this.renderCurrentPI(); // This now cleanly separates data binding
             },
 
-            // ====== STORAGE MANAGEMENT ======
-            loadDrafts: function() {
-                try {
-                    const saved = localStorage.getItem(CONFIG.STORAGE_KEY);
-                    if (saved) {
-                        const data = JSON.parse(saved);
-                        this.drafts = data.drafts || [];
-                        this.currentPI = data.currentPI ? this.drafts.find(d => d.id === data.currentPI) : null;
-                        
-                        if (!this.currentPI && this.drafts.length > 0) {
-                            this.currentPI = this.drafts[0];
-                        }
-                    }
-                } catch (error) {
-                    console.error("Error loading drafts:", error);
-                    this.drafts = [];
-                    this.currentPI = null;
+            // ====== DATA MANAGEMENT ======
+            loadDrafts: function () {
+                const saved = localStorage.getItem(CONFIG.STORAGE_KEY);
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    this.drafts = data.drafts || [];
+                    this.currentPI = data.currentPI ? this.drafts.find(d => d.id === data.currentPI) : null;
                 }
-                
+
                 if (!this.currentPI) {
-                    this.currentPI = JSON.parse(JSON.stringify(DEFAULT_PI));
-                    this.drafts.push(this.currentPI);
-                    this.saveDrafts();
+                    this.createNewDraft();
                 }
-                
                 this.updateDraftSelector();
             },
 
-            saveDrafts: function() {
-                try {
-                    const data = {
-                        version: "single-page-1.0",
-                        currentPI: this.currentPI ? this.currentPI.id : null,
-                        drafts: this.drafts,
-                        lastSaved: new Date().toISOString()
-                    };
-                    
-                    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(data));
-                    
-                    // Update draft selector
-                    this.updateDraftSelector();
-                    
-                    return true;
-                } catch (error) {
-                    console.error("Error saving drafts:", error);
-                    return false;
-                }
-            },
+            createNewDraft: function () {
+                const newPI = JSON.parse(JSON.stringify(DEFAULT_PI));
+                newPI.id = Date.now().toString();
+                newPI.meta.date = new Date().toISOString().split('T')[0];
+                newPI.signature.date = new Date().toLocaleDateString();
 
-            updateDraftSelector: function() {
-                const select = document.getElementById('draftSelect');
-                if (!select) return;
-                
-                select.innerHTML = '';
-                this.drafts.forEach(draft => {
-                    const option = document.createElement('option');
-                    option.value = draft.id;
-                    option.textContent = `${draft.meta.piNumber} - ${draft.meta.date}`;
-                    option.selected = this.currentPI && draft.id === this.currentPI.id;
-                    select.appendChild(option);
-                });
-                
-                // Update count
-                document.getElementById('draftCount').textContent = `(${this.drafts.length})`;
-            },
-
-            // ====== DATA BINDING ======
-            bindData: function() {
-                // Update from UI to state
-                this.collectFromUI();
-                
-                // Update from state to UI
-                this.renderToUI();
-                
-                // Calculate totals
-                this.calculateTotals();
-            },
-
-            collectFromUI: function() {
-                if (!this.currentPI) return;
-                
-                // Collect from contenteditables with data-bind
-                document.querySelectorAll('[data-bind]').forEach(element => {
-                    const path = element.getAttribute('data-bind');
-                    const value = element.textContent || element.value;
-                    this.setValueByPath(this.currentPI, path, value);
-                });
-                
-                // Update metadata from inputs
-                this.currentPI.meta.currency = document.querySelector('[data-bind="meta.currency"]')?.value || "INR";
-                
-                // Update updatedAt
-                this.currentPI.updatedAt = new Date().toISOString();
-            },
-
-            renderToUI: function() {
-                if (!this.currentPI) return;
-                
-                // Update contenteditables with data-bind
-                document.querySelectorAll('[data-bind]').forEach(element => {
-                    const path = element.getAttribute('data-bind');
-                    const value = this.getValueByPath(this.currentPI, path);
-                    
-                    if (element.tagName === 'INPUT' || element.tagName === 'SELECT' || element.tagName === 'TEXTAREA') {
-                        element.value = value || '';
-                    } else {
-                        element.textContent = value || '';
-                    }
-                });
-                
-                // Render items table
-                this.renderItemsTable();
-                
-                // Render totals
-                this.renderTotals();
-            },
-
-            // ====== ITEM MANAGEMENT ======
-            renderItemsTable: function() {
-                const tbody = document.getElementById('itemsTableBody');
-                if (!tbody) return;
-                
-                tbody.innerHTML = '';
-                
-                // Limit items to 3 for single page
-                const displayItems = this.currentPI.items.slice(0, 3);
-                
-                displayItems.forEach((item, index) => {
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td class="text-center">${index + 1}</td>
-                        <td>
-                            <textarea class="item-input" rows="2" 
-                                      oninput="App.updateItem(${index}, 'description', this.value); App.debounceSave()"
-                                      style="width: 100%; border: 1px solid var(--border-color); padding: 4px; border-radius: 3px; font-family: inherit; font-size: 11px; resize: vertical;">${item.description || ''}</textarea>
-                        </td>
-                        <td>
-                            <input type="text" class="item-input" value="${item.hsn || ''}" 
-                                   oninput="App.updateItem(${index}, 'hsn', this.value); App.debounceSave()">
-                        </td>
-                        <td class="text-center">
-                            <input type="number" class="item-input text-center" value="${item.quantity || 0}" min="0" step="1"
-                                   oninput="App.updateItem(${index}, 'quantity', this.value); App.debounceSave(); App.calculateItemTotal(${index})">
-                        </td>
-                        <td class="text-right">
-                            <input type="number" class="item-input text-right" value="${item.unitPrice || 0}" min="0" step="0.01"
-                                   oninput="App.updateItem(${index}, 'unitPrice', this.value); App.debounceSave(); App.calculateItemTotal(${index})">
-                        </td>
-                        <td class="text-right">
-                            <span class="item-total">${this.formatCurrency(item.total || 0)}</span>
-                        </td>
-                        <td class="action-col">
-                            ${this.currentPI.items.length > 1 ? 
-                                `<button class="delete-item" onclick="App.deleteItem(${index})">
-                                    <i class="fas fa-trash"></i>
-                                </button>` : 
-                                ''}
-                        </td>
-                    `;
-                    tbody.appendChild(row);
-                });
-                
-                // Update item count
-                document.getElementById('itemCount').textContent = this.currentPI.items.length;
-                
-                // Show warning if too many items
-                if (this.currentPI.items.length > 3) {
-                    const warningRow = document.createElement('tr');
-                    warningRow.innerHTML = `
-                        <td colspan="7" class="text-center" style="color: #dc2626; font-size: 10px; padding: 8px;">
-                            <i class="fas fa-exclamation-triangle"></i> 
-                            ${this.currentPI.items.length - 3} more items not shown (single page limit)
-                        </td>
-                    `;
-                    tbody.appendChild(warningRow);
-                }
-            },
-
-            addItem: function() {
-                if (!this.currentPI) return;
-                
-                // Limit to 5 items max for single page
-                if (this.currentPI.items.length >= 5) {
-                    alert("Maximum 5 items allowed for single page format");
-                    return;
-                }
-                
-                const newItem = {
-                    id: Date.now(),
-                    description: "New Item",
-                    hsn: "",
-                    quantity: 1,
-                    unitPrice: 0,
-                    total: 0
-                };
-                
-                this.currentPI.items.push(newItem);
+                this.currentPI = newPI;
+                this.drafts.push(newPI);
                 this.saveDrafts();
-                this.renderItemsTable();
-                this.calculateTotals();
             },
 
-            deleteItem: function(index) {
-                if (!this.currentPI || this.currentPI.items.length <= 1) {
-                    alert("Cannot delete the only item");
-                    return;
-                }
-                
-                if (confirm("Delete this item?")) {
-                    this.currentPI.items.splice(index, 1);
-                    this.saveDrafts();
-                    this.renderItemsTable();
-                    this.calculateTotals();
-                }
+            saveDrafts: function () {
+                const data = {
+                    currentPI: this.currentPI.id,
+                    drafts: this.drafts
+                };
+                localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(data));
+                this.showStatus("Saved", "success");
             },
 
-            updateItem: function(index, field, value) {
-                if (!this.currentPI || !this.currentPI.items[index]) return;
-                
-                this.currentPI.items[index][field] = field === 'description' ? value : 
-                    field === 'hsn' ? value : 
-                    parseFloat(value) || 0;
-                
-                this.calculateItemTotal(index);
-            },
-
-            calculateItemTotal: function(index) {
-                if (!this.currentPI || !this.currentPI.items[index]) return;
-                
-                const item = this.currentPI.items[index];
-                item.total = (item.quantity || 0) * (item.unitPrice || 0);
-                
-                // Update display immediately
-                const rows = document.querySelectorAll('#itemsTableBody tr');
-                if (rows[index]) {
-                    const totalCell = rows[index].querySelector('.item-total');
-                    if (totalCell) {
-                        totalCell.textContent = this.formatCurrency(item.total);
-                    }
-                }
-                
-                this.calculateTotals();
-            },
-
-            // ====== CALCULATIONS ======
-            calculateTotals: function() {
-                if (!this.currentPI) return;
-                
-                // Calculate subtotal from all items (even if not all displayed)
-                const subTotal = this.currentPI.items.reduce((sum, item) => sum + (item.total || 0), 0);
-                this.currentPI.totals.subTotal = subTotal;
-                
-                // Calculate tax
-                const taxPercent = parseFloat(document.getElementById('taxPercent')?.value) || 0;
-                const taxAmount = subTotal * (taxPercent / 100);
-                this.currentPI.totals.taxAmount = taxAmount;
-                
-                // Calculate grand total
-                const grandTotal = subTotal + taxAmount;
-                this.currentPI.totals.grandTotal = grandTotal;
-                
-                // Update charges
-                this.currentPI.charges.taxPercent = taxPercent;
-                
-                // Update UI
-                this.renderTotals();
-                
-                // Auto-save
-                this.debounceSave();
-            },
-
-            renderTotals: function() {
-                if (!this.currentPI) return;
-                
-                const currency = CONFIG.CURRENCY_SYMBOLS[this.currentPI.meta.currency] || "₹";
-                
-                document.getElementById('displaySubtotal').textContent = 
-                    `${currency} ${this.formatCurrency(this.currentPI.totals.subTotal)}`;
-                document.getElementById('displayTax').textContent = 
-                    `${currency} ${this.formatCurrency(this.currentPI.totals.taxAmount)}`;
-                document.getElementById('displayGrandTotal').textContent = 
-                    `${currency} ${this.formatCurrency(this.currentPI.totals.grandTotal)}`;
-                
-                // Update amount words if not manually edited
-                const wordsEl = document.getElementById('amountWords');
-                if (wordsEl && wordsEl.textContent === this.currentPI.totals.amountWords) {
-                    this.convertToWords();
-                }
-            },
-
-            updateTax: function() {
-                this.calculateTotals();
-            },
-
-            updateCurrency: function(currencyCode) {
-                if (!this.currentPI) return;
-                
-                this.currentPI.meta.currency = currencyCode;
-                this.renderTotals();
-            },
-
-            // ====== AMOUNT IN WORDS ======
-            convertToWords: function() {
-                if (!this.currentPI) return;
-                
-                const amount = Math.round(this.currentPI.totals.grandTotal);
-                this.currentPI.totals.amountWords = this.numberToWords(amount);
-                
-                const wordsEl = document.getElementById('amountWords');
-                if (wordsEl) {
-                    wordsEl.textContent = this.currentPI.totals.amountWords;
-                }
-                
-                this.debounceSave();
-            },
-
-            numberToWords: function(num) {
-                if (num === 0) return "Zero Rupees Only";
-                
-                const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 
-                            'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-                const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-                const scales = ['', 'Thousand', 'Lakh', 'Crore'];
-                
-                let n = Math.floor(num);
-                let words = '';
-                
-                // Handle crores
-                if (n >= 10000000) {
-                    words += this.convertThreeDigits(Math.floor(n / 10000000)) + ' Crore ';
-                    n %= 10000000;
-                }
-                
-                // Handle lakhs
-                if (n >= 100000) {
-                    words += this.convertTwoDigits(Math.floor(n / 100000)) + ' Lakh ';
-                    n %= 100000;
-                }
-                
-                // Handle thousands
-                if (n >= 1000) {
-                    words += this.convertThreeDigits(Math.floor(n / 1000)) + ' Thousand ';
-                    n %= 1000;
-                }
-                
-                // Handle hundreds
-                if (n > 0) {
-                    words += this.convertThreeDigits(n);
-                }
-                
-                return words.trim() + ' Rupees Only';
-            },
-
-            convertThreeDigits: function(n) {
-                const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 
-                            'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-                const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-                
-                let word = '';
-                if (n >= 100) {
-                    word += ones[Math.floor(n / 100)] + ' Hundred ';
-                    n %= 100;
-                }
-                if (n > 0) {
-                    word += this.convertTwoDigits(n);
-                }
-                return word.trim();
-            },
-
-            convertTwoDigits: function(n) {
-                const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 
-                            'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-                const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-                
-                if (n < 20) {
-                    return ones[n];
-                } else {
-                    return tens[Math.floor(n / 10)] + (n % 10 !== 0 ? ' ' + ones[n % 10] : '');
-                }
-            },
-
-            // ====== UTILITY FUNCTIONS ======
-            formatCurrency: function(amount) {
-                return amount.toLocaleString('en-IN', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                });
-            },
-
-            getValueByPath: function(obj, path) {
-                return path.split('.').reduce((o, p) => (o || {})[p], obj);
-            },
-
-            setValueByPath: function(obj, path, value) {
-                const keys = path.split('.');
-                let current = obj;
-                
-                for (let i = 0; i < keys.length - 1; i++) {
-                    if (!current[keys[i]]) {
-                        current[keys[i]] = {};
-                    }
-                    current = current[keys[i]];
-                }
-                
-                current[keys[keys.length - 1]] = value;
-            },
-
-            debounceSave: function() {
-                if (this.saveTimeout) {
-                    clearTimeout(this.saveTimeout);
-                }
-                
-                this.showSavingStatus();
-                
+            debounceSave: function () {
+                if (this.saveTimeout) clearTimeout(this.saveTimeout);
+                this.showStatus("Saving...", "warning");
                 this.saveTimeout = setTimeout(() => {
                     this.saveDrafts();
-                    this.showSavedStatus();
-                }, CONFIG.AUTO_SAVE_DELAY);
+                }, 1000);
             },
 
-            showSavingStatus: function() {
-                const statusEl = document.getElementById('saveStatus');
-                if (statusEl) {
-                    statusEl.innerHTML = '<div class="loading"></div> <span>Saving...</span>';
-                    statusEl.style.color = '#f59e0b';
-                }
-            },
-
-            showSavedStatus: function() {
-                const statusEl = document.getElementById('saveStatus');
-                if (statusEl) {
-                    statusEl.innerHTML = '<i class="fas fa-check-circle"></i> <span>All changes saved</span>';
-                    statusEl.style.color = '#10b981';
-                }
-            },
-
-            // ====== MODAL FUNCTIONS ======
-            editParty: function(partyType) {
-                this.currentModal = partyType;
-                const modal = document.getElementById('editModal');
-                const title = document.getElementById('modalTitle');
-                const body = document.getElementById('modalBody');
-                
-                if (!this.currentPI) return;
-                
-                const party = this.currentPI[partyType];
-                const partyName = partyType === 'seller' ? 'Seller' : 'Buyer';
-                
-                title.textContent = `Edit ${partyName} Details`;
-                body.innerHTML = `
-                    <div style="display: flex; flex-direction: column; gap: 12px;">
-                        <div>
-                            <label style="display: block; margin-bottom: 4px; font-weight: 500;">Company Name</label>
-                            <input type="text" id="modalPartyName" value="${party.name || ''}" 
-                                   style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px;">
-                        </div>
-                        <div>
-                            <label style="display: block; margin-bottom: 4px; font-weight: 500;">Address</label>
-                            <textarea id="modalPartyAddress" rows="4"
-                                      style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; resize: vertical;">${party.address || ''}</textarea>
-                        </div>
-                        <div>
-                            <label style="display: block; margin-bottom: 4px; font-weight: 500;">GST/Tax ID</label>
-                            <input type="text" id="modalPartyGST" value="${party.gst || ''}" 
-                                   style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px;">
-                        </div>
-                    </div>
-                `;
-                
-                modal.style.display = 'flex';
-            },
-
-            editSection: function(section) {
-                this.currentModal = section;
-                const modal = document.getElementById('editModal');
-                const title = document.getElementById('modalTitle');
-                const body = document.getElementById('modalBody');
-                
-                if (!this.currentPI) return;
-                
-                const sectionName = section === 'terms' ? 'Payment Terms' : 'Bank Details';
-                const value = section === 'terms' ? this.currentPI.terms.paymentTerms : this.currentPI.bank.details;
-                
-                title.textContent = `Edit ${sectionName}`;
-                body.innerHTML = `
-                    <div style="display: flex; flex-direction: column; gap: 12px;">
-                        <div>
-                            <label style="display: block; margin-bottom: 4px; font-weight: 500;">${sectionName}</label>
-                            <textarea id="modalSectionContent" rows="6"
-                                      style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; resize: vertical; font-family: inherit; white-space: pre;">${value || ''}</textarea>
-                            <small style="color: #64748b; display: block; margin-top: 4px;">Use Enter for new lines</small>
-                        </div>
-                    </div>
-                `;
-                
-                modal.style.display = 'flex';
-            },
-
-            saveModal: function() {
-                if (!this.currentPI || !this.currentModal) return;
-                
-                if (this.currentModal === 'seller' || this.currentModal === 'buyer') {
-                    this.currentPI[this.currentModal].name = document.getElementById('modalPartyName').value;
-                    this.currentPI[this.currentModal].address = document.getElementById('modalPartyAddress').value;
-                    this.currentPI[this.currentModal].gst = document.getElementById('modalPartyGST').value;
-                } else if (this.currentModal === 'terms') {
-                    this.currentPI.terms.paymentTerms = document.getElementById('modalSectionContent').value;
-                } else if (this.currentModal === 'bank') {
-                    this.currentPI.bank.details = document.getElementById('modalSectionContent').value;
-                }
-                
-                this.saveDrafts();
-                this.renderCurrentPI();
-                this.closeModal();
-            },
-
-            closeModal: function() {
-                const modal = document.getElementById('editModal');
-                modal.style.display = 'none';
-                this.currentModal = null;
-            },
-
-            // ====== EVENT HANDLERS ======
-            setupEventListeners: function() {
-                // Save draft button
-                document.getElementById('saveDraftBtn')?.addEventListener('click', () => {
-                    this.saveDrafts();
-                    this.showSavedStatus();
-                });
-                
-                // New PI button
-                document.getElementById('newPIBtn')?.addEventListener('click', () => {
-                    if (confirm("Create a new Proforma Invoice?")) {
-                        const newPI = JSON.parse(JSON.stringify(DEFAULT_PI));
-                        newPI.id = Date.now().toString();
-                        newPI.name = `Draft ${this.drafts.length + 1}`;
-                        newPI.meta.piNumber = `LS/25-26/${Math.floor(Math.random() * 100)}`;
-                        
-                        this.currentPI = newPI;
-                        this.drafts.push(newPI);
-                        this.saveDrafts();
-                        this.renderCurrentPI();
-                    }
-                });
-                
-                // Export JSON button
-                document.getElementById('exportJsonBtn')?.addEventListener('click', () => {
-                    this.exportToJSON();
-                });
-                
-                // Print button
-                document.getElementById('printBtn')?.addEventListener('click', () => {
-                    this.printInvoice();
-                });
-                
-                // Draft selector
-                document.getElementById('draftSelect')?.addEventListener('change', (e) => {
-                    const selectedId = e.target.value;
-                    const selectedDraft = this.drafts.find(d => d.id === selectedId);
-                    
-                    if (selectedDraft) {
-                        this.currentPI = selectedDraft;
-                        this.saveDrafts();
-                        this.renderCurrentPI();
-                    }
-                });
-                
-                // Global input listener for auto-save
+            // ====== CORE LOGIC FIX (Data Sync) ======
+            setupGlobalListeners: function () {
+                // Global Input Listener for Data Binding
                 document.addEventListener('input', (e) => {
-                    if (e.target.hasAttribute('data-bind') || 
-                        e.target.closest('[data-bind]') || 
-                        e.target.classList.contains('item-input') ||
-                        e.target.id === 'taxPercent') {
+                    const target = e.target;
+
+                    // Handle Data Bind Elements (Top level fields)
+                    if (target.hasAttribute('data-bind')) {
+                        const path = target.getAttribute('data-bind');
+                        const value = target.tagName === 'INPUT' || target.tagName === 'SELECT' ? target.value : target.innerText;
+                        this.setValueByPath(this.currentPI, path, value);
                         this.debounceSave();
                     }
                 });
-                
-                // Before unload save
-                window.addEventListener('beforeunload', () => {
-                    this.saveDrafts();
+
+                // Draft Selector
+                document.getElementById('draftSelect').addEventListener('change', (e) => {
+                    const draft = this.drafts.find(d => d.id === e.target.value);
+                    if (draft) {
+                        this.currentPI = draft;
+                        this.renderCurrentPI();
+                        this.saveDrafts();
+                    }
                 });
-                
-                // Print events
-                window.addEventListener('beforeprint', () => {
-                    this.saveDrafts();
-                    document.title = `Proforma_Invoice_${this.currentPI.meta.piNumber.replace(/\//g, '_')}`;
-                });
-                
-                window.addEventListener('afterprint', () => {
-                    document.title = "Proforma Invoice Generator";
-                });
+
+                // Buttons
+                document.getElementById('saveDraftBtn').addEventListener('click', () => { this.saveDrafts(); });
+                document.getElementById('newPIBtn').addEventListener('click', () => { if (confirm("Create new?")) { this.createNewDraft(); this.renderCurrentPI(); } });
+                document.getElementById('exportJsonBtn').addEventListener('click', () => { this.exportJSON(); });
+                document.getElementById('printBtn').addEventListener('click', () => { window.print(); });
             },
 
-            // ====== EXPORT & PRINT ======
-            exportToJSON: function() {
+            // ====== RENDERING ======
+            renderCurrentPI: function () {
                 if (!this.currentPI) return;
-                
-                const dataStr = JSON.stringify(this.currentPI, null, 2);
-                const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
-                const exportName = `proforma_invoice_${this.currentPI.meta.piNumber || 'draft'}.json`;
-                
-                const link = document.createElement('a');
-                link.setAttribute('href', dataUri);
-                link.setAttribute('download', exportName);
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            },
 
-            printInvoice: function() {
-                // Auto-save first
-                this.saveDrafts();
-                
-                // Check if content fits on one page
-                const container = document.getElementById('invoiceContainer');
-                const containerHeight = container.scrollHeight;
-                const pageHeight = 1123; // 297mm in pixels at 96 DPI
-                
-                if (containerHeight > pageHeight) {
-                    if (confirm("Content may not fit perfectly on one page. Continue printing?")) {
-                        this.performPrint();
-                    }
-                } else {
-                    this.performPrint();
-                }
-            },
-            
-            performPrint: function() {
-                // Update title for PDF
-                document.title = `Proforma Invoice - ${this.currentPI.meta.piNumber}`;
-                
-                // Print after a small delay
-                setTimeout(() => {
-                    window.print();
-                    
-                    // Restore title
-                    setTimeout(() => {
-                        document.title = "Proforma Invoice Generator";
-                    }, 100);
-                }, 300);
-            },
+                // 1. Render Bound Fields (Only inputs/selects, avoid re-rendering contenteditable to prevent cursor jump)
+                document.querySelectorAll('input[data-bind], select[data-bind]').forEach(el => {
+                    const val = this.getValueByPath(this.currentPI, el.getAttribute('data-bind'));
+                    el.value = val || "";
+                });
 
-            // ====== RENDER CURRENT PI ======
-            renderCurrentPI: function() {
-                this.bindData();
-                this.calculateTotals();
-                
-                // Set date inputs
-                const dateInputs = document.querySelectorAll('input[type="date"]');
-                dateInputs.forEach(input => {
-                    const path = input.getAttribute('data-bind');
-                    const value = this.getValueByPath(this.currentPI, path);
-                    if (value) {
-                        input.value = value;
+                // 2. Render Text Content (One-time or on load)
+                document.querySelectorAll('[contenteditable][data-bind]').forEach(el => {
+                    // Only update if empty to prevent overwriting user typing if executed during input
+                    if (el.innerText !== this.getValueByPath(this.currentPI, el.getAttribute('data-bind'))) {
+                        el.innerText = this.getValueByPath(this.currentPI, el.getAttribute('data-bind')) || "";
                     }
                 });
-                
-                // Set currency selector
-                const currencySelect = document.querySelector('[data-bind="meta.currency"]');
-                if (currencySelect && this.currentPI.meta.currency) {
-                    currencySelect.value = this.currentPI.meta.currency;
+
+                // 3. Render Table
+                this.renderItemsTable();
+
+                // 4. Render Calculations
+                document.getElementById('taxPercent').value = this.currentPI.charges.taxPercent;
+                this.calculateTotals();
+            },
+
+            renderItemsTable: function () {
+                const tbody = document.getElementById('itemsTableBody');
+                tbody.innerHTML = '';
+
+                this.currentPI.items.forEach((item, index) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="text-center">${index + 1}</td>
+                        <td><textarea class="item-input" oninput="App.updateItem(${index}, 'description', this.value)">${item.description}</textarea></td>
+                        <td><input type="text" class="item-input" value="${item.hsn}" oninput="App.updateItem(${index}, 'hsn', this.value)"></td>
+                        <td><input type="number" class="item-input text-center" value="${item.quantity}" oninput="App.updateItem(${index}, 'quantity', this.value)"></td>
+                        <td><input type="number" class="item-input text-right" value="${item.unitPrice}" oninput="App.updateItem(${index}, 'unitPrice', this.value)"></td>
+                        <td class="text-right item-total">${this.formatMoney(item.total)}</td>
+                        <td class="action-col">
+                            ${this.currentPI.items.length > 1 ? `<button class="delete-item" onclick="App.deleteItem(${index})"><i class="fas fa-trash"></i></button>` : ''}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                document.getElementById('itemCount').innerText = this.currentPI.items.length;
+            },
+
+            // ====== ITEM LOGIC ======
+            addItem: function () {
+                if (this.currentPI.items.length >= 5) { alert("Max 5 items for single page."); return; }
+                this.currentPI.items.push({ description: "", hsn: "", quantity: 1, unitPrice: 0, total: 0 });
+                this.renderItemsTable();
+                this.calculateTotals();
+                this.saveDrafts();
+            },
+
+            deleteItem: function (index) {
+                if (confirm("Delete item?")) {
+                    this.currentPI.items.splice(index, 1);
+                    this.renderItemsTable();
+                    this.calculateTotals();
+                    this.saveDrafts();
                 }
-                
-                // Update draft selector
-                this.updateDraftSelector();
+            },
+
+            updateItem: function (index, field, value) {
+                const item = this.currentPI.items[index];
+                if (field === 'quantity' || field === 'unitPrice') {
+                    item[field] = parseFloat(value) || 0; // Fix: Handle NaN
+                    item.total = item.quantity * item.unitPrice;
+                } else {
+                    item[field] = value;
+                }
+
+                // Update specific row total DOM immediately for speed
+                const rows = document.getElementById('itemsTableBody').children;
+                if (rows[index]) {
+                    rows[index].querySelector('.item-total').innerText = this.formatMoney(item.total);
+                }
+
+                this.calculateTotals();
+                this.debounceSave();
+            },
+
+            // ====== CALCULATIONS ======
+            calculateTotals: function () {
+                const subTotal = this.currentPI.items.reduce((sum, item) => sum + (item.total || 0), 0);
+                const taxPercent = parseFloat(document.getElementById('taxPercent').value) || 0;
+                const taxAmount = subTotal * (taxPercent / 100);
+                const grandTotal = subTotal + taxAmount;
+
+                // Update State
+                this.currentPI.charges.taxPercent = taxPercent;
+                this.currentPI.totals = { subTotal, taxAmount, grandTotal, amountWords: this.currentPI.totals.amountWords };
+
+                // Update UI
+                const sym = CONFIG.CURRENCY_SYMBOLS[this.currentPI.meta.currency] || "";
+                document.getElementById('displaySubtotal').innerText = `${sym} ${this.formatMoney(subTotal)}`;
+                document.getElementById('displayTax').innerText = `${sym} ${this.formatMoney(taxAmount)}`;
+                document.getElementById('displayGrandTotal').innerText = `${sym} ${this.formatMoney(grandTotal)}`;
+            },
+
+            updateTax: function () {
+                this.calculateTotals();
+                this.debounceSave();
+            },
+
+            updateCurrency: function (val) {
+                this.currentPI.meta.currency = val;
+                this.calculateTotals();
+                this.renderItemsTable(); // Re-render to update symbols if added inside rows
+                this.saveDrafts();
+            },
+
+            // ====== UTILS ======
+            setValueByPath: function (obj, path, value) {
+                const keys = path.split('.');
+                let current = obj;
+                for (let i = 0; i < keys.length - 1; i++) current = current[keys[i]];
+                current[keys[keys.length - 1]] = value;
+            },
+
+            getValueByPath: function (obj, path) {
+                return path.split('.').reduce((o, k) => (o || {})[k], obj);
+            },
+
+            formatMoney: function (amount) {
+                return amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            },
+
+            showStatus: function (msg, type) {
+                const el = document.getElementById('saveStatus');
+                el.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'spinner'}"></i> ${msg}`;
+                el.style.color = type === 'success' ? '#10b981' : '#f59e0b';
+            },
+
+            updateDraftSelector: function () {
+                const sel = document.getElementById('draftSelect');
+                sel.innerHTML = '';
+                this.drafts.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d.id;
+                    opt.innerText = `${d.meta.piNumber || 'Draft'} (${d.meta.date})`;
+                    if (d.id === this.currentPI.id) opt.selected = true;
+                    sel.appendChild(opt);
+                });
+                document.getElementById('draftCount').innerText = `(${this.drafts.length})`;
+            },
+
+            convertToWords: function () {
+                const num = Math.round(this.currentPI.totals.grandTotal);
+                const words = this.numToWords(num) + " Only";
+                this.currentPI.totals.amountWords = words;
+                document.getElementById('amountWords').innerText = words;
+                this.saveDrafts();
+            },
+
+            numToWords: function (n) {
+                if (n === 0) return "Zero";
+                const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+                const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+                let str = "";
+                if (n >= 10000000) { str += this.numToWords(Math.floor(n / 10000000)) + " Crore "; n %= 10000000; }
+                if (n >= 100000) { str += this.numToWords(Math.floor(n / 100000)) + " Lakh "; n %= 100000; }
+                if (n >= 1000) { str += this.numToWords(Math.floor(n / 1000)) + " Thousand "; n %= 1000; }
+                if (n >= 100) { str += this.numToWords(Math.floor(n / 100)) + " Hundred "; n %= 100; }
+                if (n > 0) {
+                    if (n < 20) str += ones[n];
+                    else str += tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : "");
+                }
+                return str.trim();
+            },
+
+            // Modal
+            editParty: function (type) { this.openModal(type); },
+            editSection: function (type) { this.openModal(type); },
+
+            openModal: function (type) {
+                this.currentModal = type;
+                const modal = document.getElementById('editModal');
+                const body = document.getElementById('modalBody');
+                const title = document.getElementById('modalTitle');
+
+                let content = "";
+                if (type === 'seller' || type === 'buyer') {
+                    const data = this.currentPI[type];
+                    title.innerText = `Edit ${type.toUpperCase()}`;
+                    content = `
+                        <label>Name</label><input class="item-input" style="border:1px solid #ddd; padding:8px; margin-bottom:10px;" id="m_name" value="${data.name}">
+                        <label>Address</label><textarea class="item-input" style="border:1px solid #ddd; padding:8px; margin-bottom:10px;" rows="3" id="m_addr">${data.address}</textarea>
+                        <label>GST</label><input class="item-input" style="border:1px solid #ddd; padding:8px;" id="m_gst" value="${data.gst}">
+                    `;
+                } else if (type === 'terms' || type === 'bank') {
+                    const key = type === 'terms' ? 'paymentTerms' : 'details';
+                    const val = type === 'terms' ? this.currentPI.terms.paymentTerms : this.currentPI.bank.details;
+                    title.innerText = `Edit ${type.toUpperCase()}`;
+                    content = `<textarea class="item-input" style="border:1px solid #ddd; padding:8px; height:150px;" id="m_text">${val}</textarea>`;
+                }
+                body.innerHTML = content;
+                modal.style.display = 'flex';
+            },
+
+            saveModal: function () {
+                const type = this.currentModal;
+                if (type === 'seller' || type === 'buyer') {
+                    this.currentPI[type].name = document.getElementById('m_name').value;
+                    this.currentPI[type].address = document.getElementById('m_addr').value;
+                    this.currentPI[type].gst = document.getElementById('m_gst').value;
+                } else {
+                    const val = document.getElementById('m_text').value;
+                    if (type === 'terms') this.currentPI.terms.paymentTerms = val;
+                    if (type === 'bank') this.currentPI.bank.details = val;
+                }
+                this.renderCurrentPI();
+                this.saveDrafts();
+                this.closeModal();
+            },
+
+            closeModal: function () { document.getElementById('editModal').style.display = 'none'; },
+
+            exportJSON: function () {
+                const data = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.currentPI, null, 2));
+                const a = document.createElement('a');
+                a.href = data;
+                a.download = `PI_${this.currentPI.meta.piNumber}.json`;
+                a.click();
             }
         };
 
-        // ====== INITIALIZE APP ======
-        document.addEventListener('DOMContentLoaded', function() {
-            App.init();
-        });
-
-        // ====== GLOBAL ACCESS ======
-        window.App = App;
+        // Init
+        window.addEventListener('DOMContentLoaded', () => App.init());
     </script>
 </body>
+
 </html>
