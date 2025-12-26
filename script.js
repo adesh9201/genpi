@@ -1,667 +1,615 @@
-// Global Variables
-let currentUser = null;
-let cart = JSON.parse(localStorage.getItem('cart')) || [];
-let products = [];
-let suppliers = [];
+// ====== CONFIGURATION ======
+const PI_STORAGE_KEY = "PI_DATA_V1";
+const AUTO_SAVE_DELAY = 1000; // 1 second delay for auto-save
 
-// Sample Data
-const sampleProducts = [
-    {
-        id: 1,
-        name: "Premium Cotton Fabric",
-        description: "High-quality 100% cotton fabric perfect for clothing and home textiles.",
-        price: 12.99,
-        originalPrice: 15.99,
-        category: "Cotton",
-        supplier: "TextileCorp",
-        stock: 150,
-        unit: "yard",
-        image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-        rating: 4.8,
-        reviews: 124,
-        colors: ["White", "Blue", "Red", "Green"],
-        material: "100% Cotton",
-        weight: "200 GSM",
-        width: "60 inches"
+// ====== DATA MODEL ======
+let piData = {
+    meta: {
+        piNumber: "LS/25-26/70",
+        piDate: "19/12/2025",
+        validTill: "19/12/2025",
+        currency: "INR (₹)",
+        invoiceType: "Original for Recipient"
     },
-    {
-        id: 2,
-        name: "Silk Chiffon Fabric",
-        description: "Luxurious silk chiffon with excellent drape and flow.",
-        price: 45.99,
-        originalPrice: 55.99,
-        category: "Silk",
-        supplier: "LuxuryFabrics",
-        stock: 75,
-        unit: "yard",
-        image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-        rating: 4.9,
-        reviews: 89,
-        colors: ["Ivory", "Black", "Rose Gold"],
-        material: "100% Silk",
-        weight: "12 GSM",
-        width: "54 inches"
+    seller: {
+        name: "Akriti Apparels Pvt Ltd",
+        address: "Plot no. 9, Sector 27A, Main Mathura Road<br>Faridabad, 121003, Haryana<br>Phone: 98141<br>Email: avh@akriti.biz",
+        gst: "06AA1ZB"
     },
-    {
-        id: 3,
-        name: "Wool Blend Suiting",
-        description: "Professional wool blend fabric ideal for suits and formal wear.",
-        price: 28.50,
-        originalPrice: 35.00,
-        category: "Wool",
-        supplier: "ProfessionalTextiles",
-        stock: 200,
-        unit: "yard",
-        image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-        rating: 4.7,
-        reviews: 156,
-        colors: ["Navy", "Charcoal", "Brown"],
-        material: "70% Wool, 30% Polyester",
-        weight: "280 GSM",
-        width: "58 inches"
+    buyer: {
+        name: "Hamraz International",
+        address: "C-58, Hosiery Complex Noida, Phase-2<br>Gautam Budh Nagar, 201305, U.P<br>Phone: 979427<br>Email: mernt5@houp.com",
+        gst: "027N1ZV"
     },
-    {
-        id: 4,
-        name: "Polyester Jersey",
-        description: "Comfortable polyester jersey perfect for activewear and casual clothing.",
-        price: 8.99,
-        originalPrice: 12.99,
-        category: "Synthetic",
-        supplier: "ActiveFabrics",
-        stock: 300,
-        unit: "yard",
-        image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-        rating: 4.5,
-        reviews: 203,
-        colors: ["Black", "White", "Gray", "Navy"],
-        material: "100% Polyester",
-        weight: "180 GSM",
-        width: "60 inches"
-    },
-    {
-        id: 5,
-        name: "Linen Blend Fabric",
-        description: "Natural linen blend with excellent breathability and texture.",
-        price: 18.75,
-        originalPrice: 22.50,
-        category: "Linen",
-        supplier: "NaturalTextiles",
-        stock: 120,
-        unit: "yard",
-        image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-        rating: 4.6,
-        reviews: 98,
-        colors: ["Natural", "Beige", "Sage"],
-        material: "55% Linen, 45% Cotton",
-        weight: "220 GSM",
-        width: "56 inches"
-    },
-    {
-        id: 6,
-        name: "Velvet Fabric",
-        description: "Luxurious velvet fabric with rich texture and elegant appearance.",
-        price: 32.99,
-        originalPrice: 39.99,
-        category: "Velvet",
-        supplier: "LuxuryFabrics",
-        stock: 85,
-        unit: "yard",
-        image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-        rating: 4.8,
-        reviews: 67,
-        colors: ["Burgundy", "Emerald", "Navy", "Gold"],
-        material: "100% Polyester",
-        weight: "350 GSM",
-        width: "54 inches"
-    },
-    {
-        id: 7,
-        name: "Organic Bamboo Jersey",
-        description: "Soft, eco-friendly bamboo jersey fabric ideal for sustainable fashion.",
-        price: 19.99,
-        originalPrice: 24.99,
-        category: "Bamboo",
-        supplier: "EcoFabrics",
-        stock: 180,
-        unit: "yard",
-        image: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=400&q=80",
-        rating: 4.7,
-        reviews: 112,
-        colors: ["Natural", "Olive", "Charcoal"],
-        material: "95% Bamboo, 5% Spandex",
-        weight: "210 GSM",
-        width: "58 inches"
-    },
-    {
-        id: 8,
-        name: "Denim Indigo",
-        description: "Durable, classic indigo denim for jeans, jackets, and more.",
-        price: 15.99,
-        originalPrice: 19.99,
-        category: "Denim",
-        supplier: "DenimMakers",
-        stock: 220,
-        unit: "yard",
-        image: "https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=400&q=80",
-        rating: 4.6,
-        reviews: 134,
-        colors: ["Indigo", "Black"],
-        material: "100% Cotton",
-        weight: "320 GSM",
-        width: "60 inches"
-    },
-    {
-        id: 9,
-        name: "Luxury Silk Blend",
-        description: "Premium silk blend fabric with a soft, shimmery finish.",
-        price: 24.99,
-        originalPrice: 29.99,
-        category: "Silk",
-        supplier: "LuxuryFabrics",
-        stock: 90,
-        unit: "yard",
-        image: "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=400&q=80",
-        rating: 4.9,
-        reviews: 78,
-        colors: ["Champagne", "Silver", "Rose"],
-        material: "70% Silk, 30% Viscose",
-        weight: "110 GSM",
-        width: "54 inches"
-    },
-    {
-        id: 10,
-        name: "Linen Natural",
-        description: "Lightweight, breathable linen fabric for summer wear and home decor.",
-        price: 22.00,
-        originalPrice: 26.00,
-        category: "Linen",
-        supplier: "NaturalTextiles",
-        stock: 140,
-        unit: "yard",
-        image: "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=400&q=80",
-        rating: 4.8,
-        reviews: 101,
-        colors: ["Natural", "White", "Sky Blue"],
-        material: "100% Linen",
-        weight: "180 GSM",
-        width: "56 inches"
-    },
-    {
-        id: 11,
-        name: "Wool Tweed",
-        description: "Warm, textured wool tweed for coats, blazers, and accessories.",
-        price: 27.50,
-        originalPrice: 32.00,
-        category: "Wool",
-        supplier: "HeritageWeaves",
-        stock: 60,
-        unit: "yard",
-        image: "https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=400&q=80",
-        rating: 4.7,
-        reviews: 88,
-        colors: ["Gray", "Brown", "Olive"],
-        material: "100% Wool",
-        weight: "350 GSM",
-        width: "58 inches"
-    }
-];
-
-const sampleSuppliers = [
-    {
-        id: 1,
-        name: "TextileCorp",
-        rating: 4.8,
-        reviews: 1240,
-        location: "New York, USA",
-        specialties: ["Cotton", "Linen", "Wool"],
-        verified: true,
-        joined: "2020-03-15"
-    },
-    {
-        id: 2,
-        name: "LuxuryFabrics",
-        rating: 4.9,
-        reviews: 890,
-        location: "Milan, Italy",
-        specialties: ["Silk", "Velvet", "Cashmere"],
-        verified: true,
-        joined: "2019-08-22"
-    },
-    {
-        id: 3,
-        name: "ProfessionalTextiles",
-        rating: 4.7,
-        reviews: 1560,
-        location: "London, UK",
-        specialties: ["Wool", "Suiting", "Formal Wear"],
-        verified: true,
-        joined: "2018-11-10"
-    }
-];
-
-// Initialize Application
-document.addEventListener('DOMContentLoaded', function() {
-    initializeApp();
-    animateCounters();
-    setupButtonRipples();
-    setupScrollAnimations();
-    animateStatCounters();
-    // Apply Google Fonts classes if not present
-    document.body.classList.add('font-inter');
-    document.querySelectorAll('h1, h2, h3, h4, h5, h6, .navbar-brand, .display-4').forEach(el => el.classList.add('font-poppins'));
-    // Ensure features section cards are visible
-    document.querySelectorAll('.features-section .animate-on-scroll').forEach(function(el) {
-        el.classList.add('visible');
-    });
-});
-
-function initializeApp() {
-    loadProducts();
-    loadSuppliers();
-    updateCartCount();
-    setupEventListeners();
-    checkUserSession();
-    loadFeaturedProducts();
-}
-
-// Event Listeners Setup
-function setupEventListeners() {
-    // Login Form
-    const loginForm = document.getElementById('loginForm');
-    if (loginForm) {
-        loginForm.addEventListener('submit', handleLogin);
-    }
-
-    // Register Form
-    const registerForm = document.getElementById('registerForm');
-    if (registerForm) {
-        registerForm.addEventListener('submit', handleRegister);
-    }
-
-    // Logout Button
-    const logoutBtn = document.getElementById('logoutBtn');
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', handleLogout);
-    }
-
-    // Search Functionality
-    const searchInput = document.querySelector('input[placeholder="Search fabrics..."]');
-    if (searchInput) {
-        searchInput.addEventListener('input', handleSearch);
-    }
-}
-
-// User Authentication
-function handleLogin(e) {
-    e.preventDefault();
-    const email = document.getElementById('loginEmail').value;
-    const password = document.getElementById('loginPassword').value;
-
-    // Simulate login validation
-    if (email && password) {
-        currentUser = {
+    items: [
+        {
             id: 1,
-            name: email.split('@')[0],
-            email: email,
-            type: 'buyer'
-        };
-        
-        localStorage.setItem('currentUser', JSON.stringify(currentUser));
-        updateUserInterface();
-        showToast('Login successful!', 'success');
-        
-        // Close modal
-        const modal = bootstrap.Modal.getInstance(document.getElementById('loginModal'));
-        modal.hide();
-    } else {
-        showToast('Please fill in all fields', 'error');
+            description: "<strong>Brown/Offwhite Fabric</strong><br>40'sx2/30's / 112x52 58IN Y/D Oxford Stripe<br><small>Approved Option A.</small>",
+            hsn: "520832",
+            qty: 6720,
+            rate: 130.00,
+            total: 873600.00
+        }
+    ],
+    charges: {
+        taxPercent: 5,
+        taxLabel: "Tax (GST 5%)",
+        freight: 0,
+        freightLabel: "Freight/Shipping"
+    },
+    totals: {
+        subTotal: 873600.00,
+        taxAmount: 43680.00,
+        freightAmount: 0,
+        grandTotal: 917280.00,
+        amountWords: "Nine Lakh Seventeen Thousand Two Hundred Eighty Rupees Only"
+    },
+    terms: {
+        paymentTerms: "<li><strong>Terms:</strong> 25% Advance. Balance 75% at dispatch.</li><li><strong>Mode:</strong> Bill to Bill via Cheque/Draft/RTGS/NEFT.</li><li><strong>Delivery:</strong> FOB: 25-30 days, Bulk: 45-50 days.</li><li><strong>Shipping:</strong> Price valid up to Akriti Faridabad. Transport charges extra beyond this point.</li>"
+    },
+    bank: {
+        details: "<li><strong>Bank Name:</strong> HDFC BANK</li><li><strong>Account Name:</strong> Akriti Apparels Pvt Ltd</li><li><strong>A/C No:</strong> 0093027</li><li><strong>IFSC Code:</strong> HD093</li><li><strong>Branch:</strong> Faridabad, Haryana</li>"
+    },
+    signature: {
+        company: "For Akriti Apparels Pvt Ltd",
+        details: "<strong>Avanish Chandra Jain</strong><br><small>Director</small><br><small>Authorized Signatory</small>",
+        date: "19/12/2025"
+    }
+};
+
+// ====== AUTO-SAVE DEBOUNCER ======
+let saveTimeout = null;
+
+function debounceSave() {
+    if (saveTimeout) clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(savePI, AUTO_SAVE_DELAY);
+    showSavingStatus();
+}
+
+function showSavingStatus() {
+    const statusEl = document.getElementById('saveStatus');
+    if (statusEl) {
+        statusEl.innerHTML = '<i class="fas fa-sync-alt fa-spin"></i> <span>Saving...</span>';
+        statusEl.style.color = '#f59e0b';
     }
 }
 
-function handleRegister(e) {
-    e.preventDefault();
-    const name = document.getElementById('registerName').value;
-    const email = document.getElementById('registerEmail').value;
-    const password = document.getElementById('registerPassword').value;
-    const userType = document.getElementById('userType').value;
-
-    if (name && email && password && userType) {
-        currentUser = {
-            id: Date.now(),
-            name: name,
-            email: email,
-            type: userType
-        };
-        
-        localStorage.setItem('currentUser', JSON.stringify(currentUser));
-        updateUserInterface();
-        showToast('Registration successful!', 'success');
-        
-        // Close modal
-        const modal = bootstrap.Modal.getInstance(document.getElementById('registerModal'));
-        modal.hide();
-    } else {
-        showToast('Please fill in all fields', 'error');
+function showSavedStatus() {
+    const statusEl = document.getElementById('saveStatus');
+    if (statusEl) {
+        statusEl.innerHTML = '<i class="fas fa-check-circle"></i> <span>All changes saved</span>';
+        statusEl.style.color = '#10b981';
     }
 }
 
-function handleLogout() {
-    currentUser = null;
-    localStorage.removeItem('currentUser');
-    updateUserInterface();
-    showToast('Logged out successfully', 'info');
-}
-
-function checkUserSession() {
-    const savedUser = localStorage.getItem('currentUser');
-    if (savedUser) {
-        currentUser = JSON.parse(savedUser);
-        updateUserInterface();
-    }
-}
-
-function updateUserInterface() {
-    const userDropdown = document.getElementById('userDropdown');
-    const logoutBtn = document.getElementById('logoutBtn');
+// ====== CORE FUNCTIONS ======
+function collectPIData() {
+    // Update items from table
+    updateItemsFromTable();
     
-    if (currentUser) {
-        userDropdown.innerHTML = `<i class="fas fa-user me-1"></i>${currentUser.name}`;
-        logoutBtn.style.display = 'block';
-    } else {
-        userDropdown.innerHTML = '<i class="fas fa-user me-1"></i>Account';
-        logoutBtn.style.display = 'none';
+    // Update charges from inputs
+    piData.charges.taxPercent = parseFloat(document.getElementById('taxPercent').value) || 0;
+    piData.charges.freight = parseFloat(document.getElementById('freightAmount').value) || 0;
+    
+    // Recalculate totals
+    calculateTotals();
+    
+    return piData;
+}
+
+function savePI() {
+    // Collect current data
+    collectPIData();
+    
+    // Save to localStorage
+    localStorage.setItem(PI_STORAGE_KEY, JSON.stringify(piData));
+    
+    // Update storage key display
+    document.getElementById('storageKey').textContent = PI_STORAGE_KEY;
+    
+    // Show saved status
+    showSavedStatus();
+    
+    console.log("✅ PI saved to localStorage:", PI_STORAGE_KEY);
+    return true;
+}
+
+function loadPI() {
+    const saved = localStorage.getItem(PI_STORAGE_KEY);
+    if (!saved) {
+        console.log("No saved PI found, using default");
+        return false;
+    }
+    
+    try {
+        piData = JSON.parse(saved);
+        console.log("📂 PI loaded from localStorage");
+        return true;
+    } catch (error) {
+        console.error("Error loading PI:", error);
+        return false;
     }
 }
 
-// Product Management
-function loadProducts() {
-    products = sampleProducts;
+function renderPI() {
+    // Load data first
+    loadPI();
+    
+    // Render meta data
+    renderMetaData();
+    
+    // Render parties
+    renderParties();
+    
+    // Render items table
+    renderItemsTable();
+    
+    // Render calculations
+    renderCalculations();
+    
+    // Render terms and bank
+    renderTermsAndBank();
+    
+    // Render signature
+    renderSignature();
+    
+    // Update storage key display
+    document.getElementById('storageKey').textContent = PI_STORAGE_KEY;
+    
+    showSavedStatus();
 }
 
-function loadSuppliers() {
-    suppliers = sampleSuppliers;
+// ====== RENDER FUNCTIONS ======
+function renderMetaData() {
+    const meta = piData.meta;
+    document.querySelector('[data-key="meta.invoiceType"]').innerHTML = meta.invoiceType;
+    document.querySelector('[data-key="meta.piNumber"]').innerHTML = meta.piNumber;
+    document.querySelector('[data-key="meta.piDate"]').innerHTML = meta.piDate;
+    document.querySelector('[data-key="meta.validTill"]').innerHTML = meta.validTill;
+    document.querySelector('[data-key="meta.currency"]').innerHTML = meta.currency;
 }
 
-// Animated Counters for Homepage Stats
-function animateCounters() {
-    const counters = document.querySelectorAll('.animated-counter');
-    const options = { threshold: 0.7 };
-    const animate = (counter) => {
-        const updateCount = () => {
-            const target = +counter.getAttribute('data-count');
-            const count = +counter.innerText.replace(/,/g, '');
-            const increment = Math.ceil(target / 60);
-            if (count < target) {
-                counter.innerText = (count + increment > target ? target : count + increment).toLocaleString();
-                setTimeout(updateCount, 16);
-            } else {
-                counter.innerText = target.toLocaleString();
-            }
-        };
-        updateCount();
+function renderParties() {
+    // Seller
+    document.querySelector('[data-key="seller.name"]').innerHTML = piData.seller.name;
+    document.querySelector('[data-key="seller.address"]').innerHTML = piData.seller.address;
+    document.querySelector('[data-key="seller.gst"]').innerHTML = piData.seller.gst;
+    
+    // Buyer
+    document.querySelector('[data-key="buyer.name"]').innerHTML = piData.buyer.name;
+    document.querySelector('[data-key="buyer.address"]').innerHTML = piData.buyer.address;
+    document.querySelector('[data-key="buyer.gst"]').innerHTML = piData.buyer.gst;
+}
+
+function renderItemsTable() {
+    const tbody = document.getElementById('itemsTableBody');
+    tbody.innerHTML = '';
+    
+    piData.items.forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td class="text-center">${index + 1}</td>
+            <td>
+                <div contenteditable="true" class="item-desc" data-item-index="${index}" data-field="description" oninput="handleItemEdit(${index}, 'description', this.innerText); debounceSave()">
+                    ${item.description}
+                </div>
+            </td>
+            <td>
+                <input type="text" class="item-input" value="${item.hsn}" 
+                       data-item-index="${index}" data-field="hsn"
+                       onchange="handleItemEdit(${index}, 'hsn', this.value); debounceSave()">
+            </td>
+            <td class="text-center">
+                <input type="number" class="item-input text-center" value="${item.qty}" 
+                       data-item-index="${index}" data-field="qty"
+                       onchange="handleItemEdit(${index}, 'qty', this.value); calculateItemTotal(${index}); debounceSave()">
+            </td>
+            <td class="text-right">
+                <input type="number" step="0.01" class="item-input text-right" value="${item.rate}" 
+                       data-item-index="${index}" data-field="rate"
+                       onchange="handleItemEdit(${index}, 'rate', this.value); calculateItemTotal(${index}); debounceSave()">
+            </td>
+            <td class="text-right item-total" data-item-index="${index}">
+                ₹ ${formatCurrency(item.total)}
+            </td>
+            <td>
+                ${piData.items.length > 1 ? `<button class="delete-item" onclick="deleteItem(${index})"><i class="fas fa-trash"></i></button>` : ''}
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+    
+    // Update item count
+    document.getElementById('itemCount').textContent = piData.items.length;
+}
+
+function renderCalculations() {
+    // Update charge inputs
+    document.getElementById('taxPercent').value = piData.charges.taxPercent;
+    document.getElementById('freightAmount').value = piData.charges.freight;
+    
+    // Update display labels
+    document.querySelector('[data-key="charges.taxLabel"]').innerHTML = piData.charges.taxLabel;
+    document.querySelector('[data-key="charges.freightLabel"]').innerHTML = piData.charges.freightLabel;
+    
+    // Update totals
+    document.getElementById('subTotal').textContent = `₹ ${formatCurrency(piData.totals.subTotal)}`;
+    document.getElementById('taxAmount').textContent = `₹ ${formatCurrency(piData.totals.taxAmount)}`;
+    document.getElementById('freightDisplay').textContent = `₹ ${formatCurrency(piData.totals.freightAmount)}`;
+    document.getElementById('grandTotal').textContent = `₹ ${formatCurrency(piData.totals.grandTotal)}`;
+    
+    // Update amount in words
+    document.querySelector('[data-key="totals.amountWords"]').innerHTML = piData.totals.amountWords;
+}
+
+function renderTermsAndBank() {
+    document.querySelector('[data-key="terms.paymentTerms"]').innerHTML = piData.terms.paymentTerms;
+    document.querySelector('[data-key="bank.details"]').innerHTML = piData.bank.details;
+}
+
+function renderSignature() {
+    document.querySelector('[data-key="signature.company"]').innerHTML = piData.signature.company;
+    document.querySelector('[data-key="signature.details"]').innerHTML = piData.signature.details;
+    document.querySelector('[data-key="signature.date"]').innerHTML = piData.signature.date;
+}
+
+// ====== ITEM MANAGEMENT ======
+function addNewItem() {
+    const newId = piData.items.length > 0 ? Math.max(...piData.items.map(i => i.id)) + 1 : 1;
+    const newItem = {
+        id: newId,
+        description: "New Item Description",
+        hsn: "",
+        qty: 1,
+        rate: 0,
+        total: 0
     };
-    const observer = new window.IntersectionObserver((entries, obs) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                animate(entry.target);
-                obs.unobserve(entry.target);
-            }
-        });
-    }, options);
-    counters.forEach(counter => observer.observe(counter));
+    
+    piData.items.push(newItem);
+    renderItemsTable();
+    calculateTotals();
+    savePI();
 }
 
-function animateStatCounters() {
-  document.querySelectorAll('.stats-section .animated-counter').forEach(function(counter) {
-    const target = parseInt(counter.getAttribute('data-count').replace(/,/g, ''));
-    let current = 0;
-    const duration = 1200;
-    const stepTime = Math.max(Math.floor(duration / target), 10);
-    function updateCounter() {
-      current += Math.ceil(target / (duration / stepTime));
-      if (current >= target) {
-        counter.textContent = target.toLocaleString();
-      } else {
-        counter.textContent = current.toLocaleString();
-        setTimeout(updateCounter, stepTime);
-      }
+function deleteItem(index) {
+    if (piData.items.length <= 1) {
+        alert("At least one item is required");
+        return;
     }
-    counter.textContent = '0';
-    updateCounter();
-  });
+    
+    if (confirm("Delete this item?")) {
+        piData.items.splice(index, 1);
+        renderItemsTable();
+        calculateTotals();
+        savePI();
+    }
 }
 
-// Enhance featured product cards with 'New' badge
-function loadFeaturedProducts() {
-    const featuredContainer = document.getElementById('featuredProducts');
-    if (!featuredContainer) return;
-
-    const featuredProducts = products.slice(0, 4);
+function handleItemEdit(index, field, value) {
+    if (!piData.items[index]) return;
     
-    featuredContainer.innerHTML = featuredProducts.map((product, idx) => `
-        <div class="col-lg-3 col-md-6">
-            <div class="card product-card h-100">
-                <div class="position-relative">
-                    <img src="${product.image}" class="card-img-top product-image" alt="${product.name}">
-                    <span class="stock-status ${product.stock > 50 ? 'stock-in' : product.stock > 10 ? 'stock-low' : 'stock-out'}">
-                        ${product.stock > 50 ? 'In Stock' : product.stock > 10 ? 'Low Stock' : 'Out of Stock'}
-                    </span>
-                    ${idx === 0 ? '<span class="badge-new">New</span>' : ''}
-                </div>
-                <div class="card-body d-flex flex-column">
-                    <h6 class="card-title">${product.name}</h6>
-                    <p class="card-text text-muted small">${product.description.substring(0, 80)}...</p>
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="product-price">$${product.price.toFixed(2)}</span>
-                        <span class="text-muted small text-decoration-line-through">$${product.originalPrice.toFixed(2)}</span>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div class="product-rating">
-                            ${generateStarRating(product.rating)} (${product.reviews})
-                        </div>
-                        <span class="supplier-badge">${product.supplier}</span>
-                    </div>
-                    <div class="mt-auto">
-                        <button class="btn btn-gradient btn-sm w-100" onclick="addToCart(${product.id})">
-                            <i class="fas fa-cart-plus me-1"></i>Add to Cart
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `).join('');
-}
-
-function generateStarRating(rating) {
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 !== 0;
-    const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
-    
-    let stars = '';
-    for (let i = 0; i < fullStars; i++) {
-        stars += '<i class="fas fa-star"></i>';
-    }
-    if (hasHalfStar) {
-        stars += '<i class="fas fa-star-half-alt"></i>';
-    }
-    for (let i = 0; i < emptyStars; i++) {
-        stars += '<i class="far fa-star"></i>';
-    }
-    
-    return stars;
-}
-
-// Cart Management
-function addToCart(productId) {
-    const product = products.find(p => p.id === productId);
-    if (!product) return;
-
-    const existingItem = cart.find(item => item.id === productId);
-    
-    if (existingItem) {
-        existingItem.quantity += 1;
+    if (field === 'description') {
+        piData.items[index][field] = value;
+    } else if (field === 'qty' || field === 'rate') {
+        piData.items[index][field] = parseFloat(value) || 0;
     } else {
-        cart.push({
-            id: product.id,
-            name: product.name,
-            price: product.price,
-            image: product.image,
-            quantity: 1
-        });
+        piData.items[index][field] = value;
+    }
+}
+
+function calculateItemTotal(index) {
+    const item = piData.items[index];
+    if (!item) return;
+    
+    item.total = item.qty * item.rate;
+    
+    // Update the display immediately
+    const totalEl = document.querySelector(`.item-total[data-item-index="${index}"]`);
+    if (totalEl) {
+        totalEl.textContent = `₹ ${formatCurrency(item.total)}`;
     }
     
-    localStorage.setItem('cart', JSON.stringify(cart));
-    updateCartCount();
-    showToast(`${product.name} added to cart!`, 'success');
+    // Recalculate all totals
+    calculateTotals();
+}
+
+function updateItemsFromTable() {
+    // Get all item rows
+    const rows = document.querySelectorAll('#itemsTableBody tr');
     
-    // Add bounce animation to cart icon
-    const cartIcon = document.querySelector('.fa-shopping-cart');
-    if (cartIcon) {
-        cartIcon.parentElement.classList.add('cart-bounce');
-        setTimeout(() => {
-            cartIcon.parentElement.classList.remove('cart-bounce');
-        }, 600);
+    piData.items = [];
+    rows.forEach((row, index) => {
+        const descEl = row.querySelector('.item-desc');
+        const hsnInput = row.querySelector('input[data-field="hsn"]');
+        const qtyInput = row.querySelector('input[data-field="qty"]');
+        const rateInput = row.querySelector('input[data-field="rate"]');
+        
+        if (descEl && hsnInput && qtyInput && rateInput) {
+            piData.items.push({
+                id: index + 1,
+                description: descEl.innerHTML,
+                hsn: hsnInput.value,
+                qty: parseFloat(qtyInput.value) || 0,
+                rate: parseFloat(rateInput.value) || 0,
+                total: (parseFloat(qtyInput.value) || 0) * (parseFloat(rateInput.value) || 0)
+            });
+        }
+    });
+}
+
+// ====== CALCULATIONS ======
+function calculateTotals() {
+    // Calculate subtotal from items
+    piData.totals.subTotal = piData.items.reduce((sum, item) => sum + item.total, 0);
+    
+    // Calculate tax
+    const taxPercent = parseFloat(document.getElementById('taxPercent').value) || 0;
+    piData.totals.taxAmount = piData.totals.subTotal * (taxPercent / 100);
+    
+    // Get freight
+    const freight = parseFloat(document.getElementById('freightAmount').value) || 0;
+    piData.totals.freightAmount = freight;
+    
+    // Calculate grand total
+    piData.totals.grandTotal = piData.totals.subTotal + piData.totals.taxAmount + freight;
+    
+    // Update display
+    renderCalculations();
+}
+
+function updateTax() {
+    calculateTotals();
+    savePI();
+}
+
+function updateFreight() {
+    calculateTotals();
+    savePI();
+}
+
+// ====== AMOUNT IN WORDS CONVERSION ======
+function convertToWords() {
+    const amount = piData.totals.grandTotal;
+    piData.totals.amountWords = numberToWords(amount);
+    
+    document.querySelector('[data-key="totals.amountWords"]').innerHTML = piData.totals.amountWords;
+    savePI();
+}
+
+function numberToWords(num) {
+    // Indian Numbering System
+    const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 
+                  'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    const scales = ['', 'Thousand', 'Lakh', 'Crore'];
+    
+    if (num === 0) return 'Zero Rupees Only';
+    
+    // Convert to integer (paise not handled for simplicity)
+    let n = Math.floor(num);
+    let words = '';
+    
+    // Handle crores
+    if (n >= 10000000) {
+        words += convertThreeDigits(Math.floor(n / 10000000)) + ' Crore ';
+        n %= 10000000;
     }
-}
-
-function updateCartCount() {
-    const cartCount = document.getElementById('cart-count');
-    if (cartCount) {
-        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-        cartCount.textContent = totalItems;
+    
+    // Handle lakhs
+    if (n >= 100000) {
+        words += convertTwoDigits(Math.floor(n / 100000)) + ' Lakh ';
+        n %= 100000;
     }
-}
-
-function removeFromCart(productId) {
-    cart = cart.filter(item => item.id !== productId);
-    localStorage.setItem('cart', JSON.stringify(cart));
-    updateCartCount();
-    showToast('Item removed from cart', 'info');
-}
-
-function updateCartQuantity(productId, newQuantity) {
-    const item = cart.find(item => item.id === productId);
-    if (item) {
-        if (newQuantity <= 0) {
-            removeFromCart(productId);
+    
+    // Handle thousands
+    if (n >= 1000) {
+        words += convertThreeDigits(Math.floor(n / 1000)) + ' Thousand ';
+        n %= 1000;
+    }
+    
+    // Handle hundreds
+    if (n > 0) {
+        words += convertThreeDigits(n);
+    }
+    
+    return words.trim() + ' Rupees Only';
+    
+    function convertThreeDigits(n) {
+        let word = '';
+        if (n >= 100) {
+            word += ones[Math.floor(n / 100)] + ' Hundred ';
+            n %= 100;
+        }
+        if (n > 0) {
+            word += convertTwoDigits(n);
+        }
+        return word.trim();
+    }
+    
+    function convertTwoDigits(n) {
+        if (n < 20) {
+            return ones[n];
         } else {
-            item.quantity = newQuantity;
-            localStorage.setItem('cart', JSON.stringify(cart));
-            updateCartCount();
+            return tens[Math.floor(n / 10)] + (n % 10 !== 0 ? ' ' + ones[n % 10] : '');
         }
     }
 }
 
-// Search Functionality
-function handleSearch(e) {
-    const searchTerm = e.target.value.toLowerCase();
-    
-    if (searchTerm.length < 2) return;
-    
-    const filteredProducts = products.filter(product => 
-        product.name.toLowerCase().includes(searchTerm) ||
-        product.description.toLowerCase().includes(searchTerm) ||
-        product.category.toLowerCase().includes(searchTerm) ||
-        product.supplier.toLowerCase().includes(searchTerm)
-    );
-    
-    // Update search results (if on catalog page)
-    const productGrid = document.getElementById('productGrid');
-    if (productGrid) {
-        displayProducts(filteredProducts);
-    }
+// ====== UTILITY FUNCTIONS ======
+function formatCurrency(amount) {
+    return amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
 }
 
-// Utility Functions
-function showToast(message, type = 'info') {
-    // Create toast container if it doesn't exist
-    let toastContainer = document.querySelector('.toast-container');
-    if (!toastContainer) {
-        toastContainer = document.createElement('div');
-        toastContainer.className = 'toast-container';
-        document.body.appendChild(toastContainer);
+function handleEdit(element) {
+    const key = element.getAttribute('data-key');
+    if (!key) return;
+    
+    // Update piData based on key path
+    const keys = key.split('.');
+    let target = piData;
+    
+    for (let i = 0; i < keys.length - 1; i++) {
+        if (!target[keys[i]]) target[keys[i]] = {};
+        target = target[keys[i]];
     }
     
-    const toast = document.createElement('div');
-    toast.className = `toast show bg-${type === 'error' ? 'danger' : type === 'success' ? 'success' : 'info'} text-white`;
-    toast.innerHTML = `
-        <div class="toast-body">
-            ${message}
-            <button type="button" class="btn-close btn-close-white ms-auto" onclick="this.parentElement.parentElement.remove()"></button>
-        </div>
-    `;
+    target[keys[keys.length - 1]] = element.innerHTML;
+    debounceSave();
+}
+
+function clearPI() {
+    if (!confirm("Clear current Proforma Invoice and start fresh?")) return;
     
-    toastContainer.appendChild(toast);
-    
-    // Auto remove after 3 seconds
-    setTimeout(() => {
-        if (toast.parentElement) {
-            toast.remove();
-        }
-    }, 3000);
-}
-
-function formatPrice(price) {
-    return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD'
-    }).format(price);
-}
-
-function formatDate(dateString) {
-    return new Date(dateString).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-    });
-}
-
-// Navigation Functions
-function navigateTo(page) {
-    window.location.href = page;
-}
-
-// Button Ripple Effect
-function setupButtonRipples() {
-    document.querySelectorAll('.btn').forEach(btn => {
-        btn.addEventListener('click', function(e) {
-            const rect = btn.getBoundingClientRect();
-            const ripple = document.createElement('span');
-            ripple.className = 'ripple-effect';
-            const size = Math.max(rect.width, rect.height);
-            ripple.style.width = ripple.style.height = size + 'px';
-            ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
-            ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
-            btn.appendChild(ripple);
-            ripple.addEventListener('animationend', () => ripple.remove());
-        });
-    });
-}
-
-// Scroll Animations
-function setupScrollAnimations() {
-    const animatedEls = document.querySelectorAll('.fade-in-up, .fade-in-left, .animated-section');
-    const observer = new IntersectionObserver((entries, obs) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-                obs.unobserve(entry.target);
+    // Reset to default data (keep structure)
+    piData = {
+        meta: {
+            piNumber: "",
+            piDate: new Date().toLocaleDateString('en-GB'),
+            validTill: "",
+            currency: "INR (₹)",
+            invoiceType: "Original for Recipient"
+        },
+        seller: {
+            name: "",
+            address: "",
+            gst: ""
+        },
+        buyer: {
+            name: "",
+            address: "",
+            gst: ""
+        },
+        items: [
+            {
+                id: 1,
+                description: "New Item Description",
+                hsn: "",
+                qty: 1,
+                rate: 0,
+                total: 0
             }
-        });
-    }, { threshold: 0.15 });
-    animatedEls.forEach(el => observer.observe(el));
+        ],
+        charges: {
+            taxPercent: 5,
+            taxLabel: "Tax (GST 5%)",
+            freight: 0,
+            freightLabel: "Freight/Shipping"
+        },
+        totals: {
+            subTotal: 0,
+            taxAmount: 0,
+            freightAmount: 0,
+            grandTotal: 0,
+            amountWords: "Zero Rupees Only"
+        },
+        terms: {
+            paymentTerms: ""
+        },
+        bank: {
+            details: ""
+        },
+        signature: {
+            company: "",
+            details: "",
+            date: new Date().toLocaleDateString('en-GB')
+        }
+    };
+    
+    localStorage.removeItem(PI_STORAGE_KEY);
+    renderPI();
+    console.log("🆕 New PI created");
 }
 
-// Export functions for use in other pages
-window.FabricHub = {
-    addToCart,
-    removeFromCart,
-    updateCartQuantity,
-    showToast,
-    formatPrice,
-    formatDate,
-    navigateTo,
-    currentUser: () => currentUser,
-    cart: () => cart,
-    products: () => products
-}; 
+function exportToJSON() {
+    collectPIData();
+    const dataStr = JSON.stringify(piData, null, 2);
+    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+    
+    const exportFileDefaultName = `proforma_invoice_${piData.meta.piNumber || 'draft'}.json`;
+    
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
+}
+
+// ====== EVENT LISTENERS ======
+function setupEventListeners() {
+    // Buttons
+    document.getElementById('saveDraftBtn').addEventListener('click', savePI);
+    document.getElementById('newPIBtn').addEventListener('click', clearPI);
+    document.getElementById('addRowBtn').addEventListener('click', addNewItem);
+    document.getElementById('addItemBtn').addEventListener('click', addNewItem);
+    
+    // Print button
+    document.getElementById('printBtn').addEventListener('click', () => {
+        // Update document title for PDF
+        const piNum = piData.meta.piNumber || 'draft';
+        document.title = `Proforma_Invoice_${piNum.replace(/\//g, '_')}`;
+        
+        // Auto-save before print
+        savePI();
+        
+        // Print after a small delay
+        setTimeout(() => {
+            window.print();
+            
+            // Restore original title
+            setTimeout(() => {
+                document.title = "Proforma Invoice Generator";
+            }, 100);
+        }, 300);
+    });
+    
+    // Global contenteditable handler
+    document.addEventListener('input', function(e) {
+        if (e.target.hasAttribute('contenteditable') && e.target.hasAttribute('data-key')) {
+            debounceSave();
+        }
+    });
+    
+    // Before print event
+    window.addEventListener('beforeprint', () => {
+        // Ensure data is saved
+        savePI();
+        
+        // Hide edit buttons
+        document.querySelectorAll('.party-edit-btn, .edit-info-btn, .btn-small').forEach(btn => {
+            btn.style.display = 'none';
+        });
+    });
+    
+    // After print event
+    window.addEventListener('afterprint', () => {
+        // Show edit buttons again
+        document.querySelectorAll('.party-edit-btn, .edit-info-btn, .btn-small').forEach(btn => {
+            btn.style.display = '';
+        });
+    });
+    
+    // Auto-save on page unload
+    window.addEventListener('beforeunload', () => {
+        savePI();
+    });
+}
+
+// ====== INITIALIZATION ======
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize
+    renderPI();
+    setupEventListeners();
+    
+    // Show initial status
+    showSavedStatus();
+    
+    console.log("🚀 Proforma Invoice Generator Ready!");
+    console.log("📊 Storage Key:", PI_STORAGE_KEY);
+    console.log("💾 Auto-save delay:", AUTO_SAVE_DELAY, "ms");
+    
+    // Check if there's saved data
+    if (localStorage.getItem(PI_STORAGE_KEY)) {
+        console.log("✅ Found saved PI data");
+    } else {
+        console.log("📝 No saved data, using default template");
+    }
+});

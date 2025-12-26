@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proforma Invoice Generator (Fixed)</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ====== CSS VARIABLES & RESET ====== */
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --light-color: #f8fafc;
+            --dark-color: #1e293b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+            --transition: all 0.2s ease;
+            --paper-width: 210mm;
+            --paper-height: 297mm;
+            /* Exactly A4 height */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Roboto', sans-serif;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #334155;
+            background-color: #f1f5f9;
+            padding: 20px;
+
+            -webkit-print-color-adjust: exact;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-weight: 600;
+            color: #1e293b;
+            line-height: 1.2;
+        }
+
+        /* ====== CONTROLS PANEL ====== */
+        .controls {
+            max-width: var(--paper-width);
+            margin: 0 auto 15px auto;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: white;
+            padding: 1rem 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+        }
+
+        .controls-header h1 {
+            color: white;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .controls-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .toolbar-left,
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-family: inherit;
+            font-weight: 500;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #0da271;
+            transform: translateY(-1px);
+        }
+
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 11px;
+            background-color: var(--light-color);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-small:hover {
+            background-color: #e2e8f0;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            padding: 6px 10px;
+            border-radius: var(--border-radius);
+            font-size: 12px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .quick-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+
+        /* ====== INVOICE CONTAINER ====== */
+        .invoice-container {
+            width: var(--paper-width);
+            min-height: var(--paper-height);
+            /* Changed to min-height */
+            background: white;
+            margin: 0 auto;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 0.3rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .invoice-type {
+            color: var(--secondary-color);
+            font-size: 0.8rem;
+            font-style: italic;
+        }
+
+        /* Parties */
+        .parties-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .party-box {
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            background-color: #f8fafc;
+        }
+
+        .party-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .party-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .party-edit-btn {
+            background: none;
+            border: none;
+            color: var(--secondary-color);
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .company-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            min-height: 22px;
+        }
+
+        .address-text {
+            color: #475569;
+            line-height: 1.5;
+            margin-bottom: 0.8rem;
+            min-height: 60px;
+            white-space: pre-wrap;
+            font-size: 11px;
+        }
+
+        .tax-id {
+            margin-top: 0.8rem;
+            padding-top: 0.8rem;
+            border-top: 1px dashed var(--border-color);
+            color: #475569;
+            font-size: 11px;
+        }
+
+        /* Meta Grid */
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem;
+            background-color: #f8fafc;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meta-item label {
+            font-size: 0.5rem;
+            color: #64748b;
+            margin-bottom: 0.1rem;
+        }
+
+        .meta-item input,
+        .meta-item select {
+            border: none;
+            background: transparent;
+            font-weight: 500;
+            color: var(--dark-color);
+            font-size: 0.9rem;
+            width: 100%;
+            border-bottom: 1px dashed transparent;
+        }
+
+        .meta-item input:focus,
+        .meta-item select:focus {
+            outline: none;
+            border-bottom: 1px solid var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+
+        /* Table */
+        .table-container {
+            margin-bottom: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+            table-layout: fixed;
+        }
+
+        thead {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        thead th {
+            padding: 0.5rem;
+            font-weight: 500;
+            text-align: left;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        tbody td {
+            padding: 0.5rem;
+            vertical-align: top;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .item-input {
+            width: 100%;
+            padding: 4px 6px;
+            border: 1px solid transparent;
+            border-radius: 3px;
+            font-family: inherit;
+            font-size: 10px;
+            background: transparent;
+            resize: none;
+        }
+
+        .item-input:hover {
+            border-color: var(--border-color);
+            background: white;
+        }
+
+        .item-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.1);
+        }
+
+        .delete-item {
+            color: var(--danger-color);
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .table-actions {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem;
+            background-color: #f8fafc;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Calculations */
+        .calculation-container {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background-color: #f8fafc;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .calculation-table {
+            width: 100%;
+            max-width: 280px;
+            margin-left: auto;
+        }
+
+        .calculation-table td {
+            padding: 0.4rem 0;
+            font-size: 11px;
+        }
+
+        .calculation-table .total-row td {
+            padding-top: 0.6rem;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .calculation-input {
+            width: 60px;
+            padding: 2px 4px;
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            text-align: center;
+        }
+
+        .amount-words {
+            margin-bottom: 0.8rem;
+            padding: 0.8rem;
+            background-color: #fef3c7;
+            border-radius: var(--border-radius);
+            border-left: 3px solid var(--warning-color);
+            font-size: 10px;
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+            font-size: 10px;
+        }
+
+        .info-box {
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 0.8rem;
+            background-color: #f8fafc;
+        }
+
+        .info-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .edit-info-btn {
+            background: none;
+            border: none;
+            color: var(--secondary-color);
+            cursor: pointer;
+        }
+
+        /* Footer */
+        .footer {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+            margin-top: 0.8rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--border-color);
+            page-break-inside: avoid;
+        }
+
+        .declaration {
+            padding: 1rem;
+            background-color: #fef2f2;
+            border-radius: var(--border-radius);
+            border-left: 3px solid var(--danger-color);
+            font-size: 10px;
+        }
+
+        .signature-box {
+            text-align: center;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+        }
+
+        .company-seal {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            min-height: 20px;
+        }
+
+        .signature-line {
+            width: 80%;
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 1rem auto;
+        }
+
+        /* Contenteditable */
+        [contenteditable="true"] {
+            outline: none;
+            border-bottom: 1px dashed transparent;
+            transition: var(--transition);
+            padding: 1px 3px;
+            border-radius: 2px;
+        }
+
+        [contenteditable="true"]:hover {
+            background-color: rgba(37, 99, 235, 0.05);
+            border-bottom: 1px dashed var(--primary-color);
+        }
+
+        [contenteditable="true"]:focus {
+            background-color: rgba(37, 99, 235, 0.1);
+            border-bottom: 1px solid var(--primary-color);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Draft Selector */
+        .draft-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 10px;
+            border-radius: var(--border-radius);
+        }
+
+        .draft-selector select {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .draft-selector select option {
+            background: #1e293b;
+            color: white;
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+                width: 210mm;
+                height: 297mm;
+            }
+
+            .controls,
+            .btn,
+            .party-edit-btn,
+            .edit-info-btn,
+            .table-actions,
+            .delete-item,
+            .storage-info {
+                display: none !important;
+            }
+
+            .invoice-container {
+                box-shadow: none;
+                padding: 15mm;
+                margin: 0;
+                border: none;
+                width: 100%;
+                height: auto;
+            }
+
+            .header h1 {
+                font-size: 20pt;
+            }
+
+            [contenteditable="true"],
+            input,
+            select,
+            textarea {
+                border: none !important;
+                background: transparent !important;
+                resize: none;
+                appearance: none;
+                -webkit-appearance: none;
+            }
+
+            .item-input {
+                padding: 0;
+            }
+
+            /* Ensure single page fit */
+            .invoice-container {
+                page-break-after: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="controls">
+        <div class="controls-header">
+            <h1><i class="fas fa-file-invoice"></i> Proforma Invoice Generator</h1>
+            <p class="subtitle">Single Page • Auto-Save • Fixed Logic</p>
+        </div>
+
+        <div class="controls-toolbar">
+            <div class="toolbar-left">
+                <button id="saveDraftBtn" class="btn btn-primary"><i class="fas fa-save"></i> Save</button>
+                <button id="newPIBtn" class="btn btn-secondary"><i class="fas fa-file-circle-plus"></i> New</button>
+                <div class="draft-selector">
+                    <select id="draftSelect">
+                        <option value="">Loading...</option>
+                    </select>
+                    <span id="draftCount">(0)</span>
+                </div>
+                <div class="status-indicator" id="saveStatus"><i class="fas fa-check-circle"></i> <span>Ready</span>
+                </div>
+            </div>
+
+            <div class="toolbar-right">
+                <button id="exportJsonBtn" class="btn btn-secondary"><i class="fas fa-download"></i> Export</button>
+                <button id="printBtn" class="btn btn-success"><i class="fas fa-print"></i> Print</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="invoice-container" id="invoiceContainer">
+
+        <header class="header">
+            <h1>PROFORMA INVOICE</h1>
+
+        </header>
+
+        <section class="parties-container">
+            <div class="party-box">
+                <div class="party-header">
+                    <span class="party-title">Exporter / Seller</span>
+                    <button class="party-edit-btn" onclick="App.editParty('seller')"><i
+                            class="fas fa-edit"></i></button>
+                </div>
+                <div class="company-name" contenteditable="true" data-bind="seller.name"></div>
+                <div class="address-text" contenteditable="true" data-bind="seller.address"></div>
+                <div class="tax-id"><strong>GST/Tax ID:</strong> <span contenteditable="true"
+                        data-bind="seller.gst"></span></div>
+            </div>
+
+            <div class="party-box">
+                <div class="party-header">
+                    <span class="party-title">Buyer / Billed To</span>
+                    <button class="party-edit-btn" onclick="App.editParty('buyer')"><i class="fas fa-edit"></i></button>
+                </div>
+                <div class="company-name" contenteditable="true" data-bind="buyer.name"></div>
+                <div class="address-text" contenteditable="true" data-bind="buyer.address"></div>
+                <div class="tax-id"><strong>GST/Tax ID:</strong> <span contenteditable="true"
+                        data-bind="buyer.gst"></span></div>
+            </div>
+        </section>
+
+        <section class="meta-grid">
+            <div class="meta-item">
+                <label>PI Number:</label>
+                <input type="text" data-bind="meta.piNumber">
+            </div>
+            <div class="meta-item">
+                <label>Date:</label>
+                <input type="date" data-bind="meta.date">
+            </div>
+            <div class="meta-item">
+                <label>Valid Until:</label>
+                <input type="date" data-bind="meta.validUntil">
+            </div>
+            <div class="meta-item">
+                <label>Currency:</label>
+                <select data-bind="meta.currency" onchange="App.updateCurrency(this.value)">
+                    <option value="INR">INR (₹)</option>
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                </select>
+            </div>
+        </section>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th width="5%" class="text-center">#</th>
+                        <th width="35%">Description</th>
+                        <th width="10%">HSN</th>
+                        <th width="10%" class="text-center">Qty</th>
+                        <th width="15%" class="text-right">Unit Price</th>
+                        <th width="15%" class="text-right">Total</th>
+                        <th width="5%" class="action-col"></th>
+                    </tr>
+                </thead>
+                <tbody id="itemsTableBody">
+                </tbody>
+            </table>
+
+            <div class="table-actions">
+                <button class="btn-small" onclick="App.addItem()"><i class="fas fa-plus"></i> Add Item</button>
+                <span class="item-count">Items: <span id="itemCount">0</span></span>
+            </div>
+        </div>
+
+        <div class="calculation-container">
+            <table class="calculation-table">
+                <tr>
+                    <td>Subtotal</td>
+                    <td class="text-right" id="displaySubtotal">0.00</td>
+                </tr>
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            <span>Tax %</span>
+                            <input type="number" class="calculation-input" id="taxPercent" value="0" min="0" step="0.1"
+                                oninput="App.updateTax()">
+                        </div>
+                    </td>
+                    <td class="text-right" id="displayTax">0.00</td>
+                </tr>
+                <tr class="total-row">
+                    <td>Grand Total</td>
+                    <td class="text-right" id="displayGrandTotal">0.00</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="amount-words">
+            <strong>Amount in Words:</strong>
+            <span contenteditable="true" data-bind="totals.amountWords" id="amountWords"></span>
+            <button class="btn-small" onclick="App.convertToWords()" style="margin-left:8px; float:right;">Auto</button>
+        </div>
+
+        <section class="info-grid">
+            <div class="info-box">
+                <div class="info-header">
+                    <span>Payment Terms</span>
+                    <button class="edit-info-btn" onclick="App.editSection('terms')"><i
+                            class="fas fa-edit"></i></button>
+                </div>
+                <div class="address-text" contenteditable="true" data-bind="terms.paymentTerms"></div>
+            </div>
+            <div class="info-box">
+                <div class="info-header">
+                    <span>Bank Details</span>
+                    <button class="edit-info-btn" onclick="App.editSection('bank')"><i class="fas fa-edit"></i></button>
+                </div>
+                <div class="address-text" contenteditable="true" data-bind="bank.details"></div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <div class="declaration">
+                <strong>Declaration:</strong><br>
+                <div contenteditable="true" class="declaration-text" oninput="App.syncDecl(this)">
+                    We declare that this invoice shows the actual price of the goods described and that all particulars
+                    are true and correct.
+                </div>
+            </div>
+
+            <div class="signature-box">
+                <div class="company-seal" contenteditable="true" data-bind="signature.company"></div>
+                <div class="signature-line"></div>
+                <div contenteditable="true" data-bind="signature.details"></div>
+                <div style="margin-top:10px; font-size:10px; color:#64748b;">
+                    Date: <span contenteditable="true" data-bind="signature.date"></span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Edit</h3>
+                <button class="btn" style="padding:0; background:none; color:#333;"
+                    onclick="App.closeModal()">&times;</button>
+            </div>
+            <div id="modalBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="App.closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="App.saveModal()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            STORAGE_KEY: "PI_DATA_FIXED_V2",
+            CURRENCY_SYMBOLS: { INR: "₹", USD: "$", EUR: "€", GBP: "£" }
+        };
+
+        const DEFAULT_PI = {
+            id: "",
+            meta: { piNumber: "PI/001", date: "", validUntil: "", currency: "INR", invoiceType: "Original for Recipient" },
+            seller: { name: "Your Company Name", address: "123 Business Road\nCity, State, Zip", gst: "GST12345" },
+            buyer: { name: "Client Company", address: "456 Client Street\nCity, State, Zip", gst: "GST67890" },
+            items: [{ description: "Sample Item", hsn: "1234", quantity: 1, unitPrice: 100, total: 100 }],
+            charges: { taxPercent: 18 },
+            totals: { subTotal: 100, taxAmount: 18, grandTotal: 118, amountWords: "One Hundred Eighteen Rupees Only" },
+            terms: { paymentTerms: "50% Advance, Balance on Dispatch" },
+            bank: { details: "Bank Name\nA/C: 123456789\nIFSC: CODE123" },
+            signature: { company: "For Your Company", details: "Authorized Signatory", date: "" }
+        };
+
+        const App = {
+            currentPI: null,
+            drafts: [],
+            saveTimeout: null,
+            currentModal: null,
+
+            init: function () {
+                this.loadDrafts();
+                this.setupGlobalListeners();
+                this.renderCurrentPI(); // This now cleanly separates data binding
+            },
+
+            // ====== DATA MANAGEMENT ======
+            loadDrafts: function () {
+                const saved = localStorage.getItem(CONFIG.STORAGE_KEY);
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    this.drafts = data.drafts || [];
+                    this.currentPI = data.currentPI ? this.drafts.find(d => d.id === data.currentPI) : null;
+                }
+
+                if (!this.currentPI) {
+                    this.createNewDraft();
+                }
+                this.updateDraftSelector();
+            },
+
+            createNewDraft: function () {
+                const newPI = JSON.parse(JSON.stringify(DEFAULT_PI));
+                newPI.id = Date.now().toString();
+                newPI.meta.date = new Date().toISOString().split('T')[0];
+                newPI.signature.date = new Date().toLocaleDateString();
+
+                this.currentPI = newPI;
+                this.drafts.push(newPI);
+                this.saveDrafts();
+            },
+
+            saveDrafts: function () {
+                const data = {
+                    currentPI: this.currentPI.id,
+                    drafts: this.drafts
+                };
+                localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(data));
+                this.showStatus("Saved", "success");
+            },
+
+            debounceSave: function () {
+                if (this.saveTimeout) clearTimeout(this.saveTimeout);
+                this.showStatus("Saving...", "warning");
+                this.saveTimeout = setTimeout(() => {
+                    this.saveDrafts();
+                }, 1000);
+            },
+
+            // ====== CORE LOGIC FIX (Data Sync) ======
+            setupGlobalListeners: function () {
+                // Global Input Listener for Data Binding
+                document.addEventListener('input', (e) => {
+                    const target = e.target;
+
+                    // Handle Data Bind Elements (Top level fields)
+                    if (target.hasAttribute('data-bind')) {
+                        const path = target.getAttribute('data-bind');
+                        const value = target.tagName === 'INPUT' || target.tagName === 'SELECT' ? target.value : target.innerText;
+                        this.setValueByPath(this.currentPI, path, value);
+                        this.debounceSave();
+                    }
+                });
+
+                // Draft Selector
+                document.getElementById('draftSelect').addEventListener('change', (e) => {
+                    const draft = this.drafts.find(d => d.id === e.target.value);
+                    if (draft) {
+                        this.currentPI = draft;
+                        this.renderCurrentPI();
+                        this.saveDrafts();
+                    }
+                });
+
+                // Buttons
+                document.getElementById('saveDraftBtn').addEventListener('click', () => { this.saveDrafts(); });
+                document.getElementById('newPIBtn').addEventListener('click', () => { if (confirm("Create new?")) { this.createNewDraft(); this.renderCurrentPI(); } });
+                document.getElementById('exportJsonBtn').addEventListener('click', () => { this.exportJSON(); });
+                document.getElementById('printBtn').addEventListener('click', () => { window.print(); });
+            },
+
+            // ====== RENDERING ======
+            renderCurrentPI: function () {
+                if (!this.currentPI) return;
+
+                // 1. Render Bound Fields (Only inputs/selects, avoid re-rendering contenteditable to prevent cursor jump)
+                document.querySelectorAll('input[data-bind], select[data-bind]').forEach(el => {
+                    const val = this.getValueByPath(this.currentPI, el.getAttribute('data-bind'));
+                    el.value = val || "";
+                });
+
+                // 2. Render Text Content (One-time or on load)
+                document.querySelectorAll('[contenteditable][data-bind]').forEach(el => {
+                    // Only update if empty to prevent overwriting user typing if executed during input
+                    if (el.innerText !== this.getValueByPath(this.currentPI, el.getAttribute('data-bind'))) {
+                        el.innerText = this.getValueByPath(this.currentPI, el.getAttribute('data-bind')) || "";
+                    }
+                });
+
+                // 3. Render Table
+                this.renderItemsTable();
+
+                // 4. Render Calculations
+                document.getElementById('taxPercent').value = this.currentPI.charges.taxPercent;
+                this.calculateTotals();
+            },
+
+            renderItemsTable: function () {
+                const tbody = document.getElementById('itemsTableBody');
+                tbody.innerHTML = '';
+
+                this.currentPI.items.forEach((item, index) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="text-center">${index + 1}</td>
+                        <td><textarea class="item-input" oninput="App.updateItem(${index}, 'description', this.value)">${item.description}</textarea></td>
+                        <td><input type="text" class="item-input" value="${item.hsn}" oninput="App.updateItem(${index}, 'hsn', this.value)"></td>
+                        <td><input type="number" class="item-input text-center" value="${item.quantity}" oninput="App.updateItem(${index}, 'quantity', this.value)"></td>
+                        <td><input type="number" class="item-input text-right" value="${item.unitPrice}" oninput="App.updateItem(${index}, 'unitPrice', this.value)"></td>
+                        <td class="text-right item-total">${this.formatMoney(item.total)}</td>
+                        <td class="action-col">
+                            ${this.currentPI.items.length > 1 ? `<button class="delete-item" onclick="App.deleteItem(${index})"><i class="fas fa-trash"></i></button>` : ''}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                document.getElementById('itemCount').innerText = this.currentPI.items.length;
+            },
+
+            // ====== ITEM LOGIC ======
+            addItem: function () {
+                if (this.currentPI.items.length >= 5) { alert("Max 5 items for single page."); return; }
+                this.currentPI.items.push({ description: "", hsn: "", quantity: 1, unitPrice: 0, total: 0 });
+                this.renderItemsTable();
+                this.calculateTotals();
+                this.saveDrafts();
+            },
+
+            deleteItem: function (index) {
+                if (confirm("Delete item?")) {
+                    this.currentPI.items.splice(index, 1);
+                    this.renderItemsTable();
+                    this.calculateTotals();
+                    this.saveDrafts();
+                }
+            },
+
+            updateItem: function (index, field, value) {
+                const item = this.currentPI.items[index];
+                if (field === 'quantity' || field === 'unitPrice') {
+                    item[field] = parseFloat(value) || 0; // Fix: Handle NaN
+                    item.total = item.quantity * item.unitPrice;
+                } else {
+                    item[field] = value;
+                }
+
+                // Update specific row total DOM immediately for speed
+                const rows = document.getElementById('itemsTableBody').children;
+                if (rows[index]) {
+                    rows[index].querySelector('.item-total').innerText = this.formatMoney(item.total);
+                }
+
+                this.calculateTotals();
+                this.debounceSave();
+            },
+
+            // ====== CALCULATIONS ======
+            calculateTotals: function () {
+                const subTotal = this.currentPI.items.reduce((sum, item) => sum + (item.total || 0), 0);
+                const taxPercent = parseFloat(document.getElementById('taxPercent').value) || 0;
+                const taxAmount = subTotal * (taxPercent / 100);
+                const grandTotal = subTotal + taxAmount;
+
+                // Update State
+                this.currentPI.charges.taxPercent = taxPercent;
+                this.currentPI.totals = { subTotal, taxAmount, grandTotal, amountWords: this.currentPI.totals.amountWords };
+
+                // Update UI
+                const sym = CONFIG.CURRENCY_SYMBOLS[this.currentPI.meta.currency] || "";
+                document.getElementById('displaySubtotal').innerText = `${sym} ${this.formatMoney(subTotal)}`;
+                document.getElementById('displayTax').innerText = `${sym} ${this.formatMoney(taxAmount)}`;
+                document.getElementById('displayGrandTotal').innerText = `${sym} ${this.formatMoney(grandTotal)}`;
+            },
+
+            updateTax: function () {
+                this.calculateTotals();
+                this.debounceSave();
+            },
+
+            updateCurrency: function (val) {
+                this.currentPI.meta.currency = val;
+                this.calculateTotals();
+                this.renderItemsTable(); // Re-render to update symbols if added inside rows
+                this.saveDrafts();
+            },
+
+            // ====== UTILS ======
+            setValueByPath: function (obj, path, value) {
+                const keys = path.split('.');
+                let current = obj;
+                for (let i = 0; i < keys.length - 1; i++) current = current[keys[i]];
+                current[keys[keys.length - 1]] = value;
+            },
+
+            getValueByPath: function (obj, path) {
+                return path.split('.').reduce((o, k) => (o || {})[k], obj);
+            },
+
+            formatMoney: function (amount) {
+                return amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            },
+
+            showStatus: function (msg, type) {
+                const el = document.getElementById('saveStatus');
+                el.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'spinner'}"></i> ${msg}`;
+                el.style.color = type === 'success' ? '#10b981' : '#f59e0b';
+            },
+
+            updateDraftSelector: function () {
+                const sel = document.getElementById('draftSelect');
+                sel.innerHTML = '';
+                this.drafts.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d.id;
+                    opt.innerText = `${d.meta.piNumber || 'Draft'} (${d.meta.date})`;
+                    if (d.id === this.currentPI.id) opt.selected = true;
+                    sel.appendChild(opt);
+                });
+                document.getElementById('draftCount').innerText = `(${this.drafts.length})`;
+            },
+
+            convertToWords: function () {
+                const num = Math.round(this.currentPI.totals.grandTotal);
+                const words = this.numToWords(num) + " Only";
+                this.currentPI.totals.amountWords = words;
+                document.getElementById('amountWords').innerText = words;
+                this.saveDrafts();
+            },
+
+            numToWords: function (n) {
+                if (n === 0) return "Zero";
+                const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+                const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+                let str = "";
+                if (n >= 10000000) { str += this.numToWords(Math.floor(n / 10000000)) + " Crore "; n %= 10000000; }
+                if (n >= 100000) { str += this.numToWords(Math.floor(n / 100000)) + " Lakh "; n %= 100000; }
+                if (n >= 1000) { str += this.numToWords(Math.floor(n / 1000)) + " Thousand "; n %= 1000; }
+                if (n >= 100) { str += this.numToWords(Math.floor(n / 100)) + " Hundred "; n %= 100; }
+                if (n > 0) {
+                    if (n < 20) str += ones[n];
+                    else str += tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : "");
+                }
+                return str.trim();
+            },
+
+            // Modal
+            editParty: function (type) { this.openModal(type); },
+            editSection: function (type) { this.openModal(type); },
+
+            openModal: function (type) {
+                this.currentModal = type;
+                const modal = document.getElementById('editModal');
+                const body = document.getElementById('modalBody');
+                const title = document.getElementById('modalTitle');
+
+                let content = "";
+                if (type === 'seller' || type === 'buyer') {
+                    const data = this.currentPI[type];
+                    title.innerText = `Edit ${type.toUpperCase()}`;
+                    content = `
+                        <label>Name</label><input class="item-input" style="border:1px solid #ddd; padding:8px; margin-bottom:10px;" id="m_name" value="${data.name}">
+                        <label>Address</label><textarea class="item-input" style="border:1px solid #ddd; padding:8px; margin-bottom:10px;" rows="3" id="m_addr">${data.address}</textarea>
+                        <label>GST</label><input class="item-input" style="border:1px solid #ddd; padding:8px;" id="m_gst" value="${data.gst}">
+                    `;
+                } else if (type === 'terms' || type === 'bank') {
+                    const key = type === 'terms' ? 'paymentTerms' : 'details';
+                    const val = type === 'terms' ? this.currentPI.terms.paymentTerms : this.currentPI.bank.details;
+                    title.innerText = `Edit ${type.toUpperCase()}`;
+                    content = `<textarea class="item-input" style="border:1px solid #ddd; padding:8px; height:150px;" id="m_text">${val}</textarea>`;
+                }
+                body.innerHTML = content;
+                modal.style.display = 'flex';
+            },
+
+            saveModal: function () {
+                const type = this.currentModal;
+                if (type === 'seller' || type === 'buyer') {
+                    this.currentPI[type].name = document.getElementById('m_name').value;
+                    this.currentPI[type].address = document.getElementById('m_addr').value;
+                    this.currentPI[type].gst = document.getElementById('m_gst').value;
+                } else {
+                    const val = document.getElementById('m_text').value;
+                    if (type === 'terms') this.currentPI.terms.paymentTerms = val;
+                    if (type === 'bank') this.currentPI.bank.details = val;
+                }
+                this.renderCurrentPI();
+                this.saveDrafts();
+                this.closeModal();
+            },
+
+            closeModal: function () { document.getElementById('editModal').style.display = 'none'; },
+
+            exportJSON: function () {
+                const data = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.currentPI, null, 2));
+                const a = document.createElement('a');
+                a.href = data;
+                a.download = `PI_${this.currentPI.meta.piNumber}.json`;
+                a.click();
+            }
+        };
+
+        // Init
+        window.addEventListener('DOMContentLoaded', () => App.init());
+    </script>
+</body>
+
+</html>
